@@ -94,7 +94,7 @@ function isValid($userName, $password) {
     if ( $result != false ) {
         $userData = mysqli_fetch_array($result);
         if ( $userData != false ) {
-            $userOk = $userData['id'];
+            $userOk = $userData['idUser'];
         }
     }
     mysqli_free_result($result);
@@ -133,7 +133,7 @@ function getRole($userId) {
     $dataBaseName = $GLOBALS['configDataBase']->db;
     mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 
-    $query = "SELECT `role` FROM `$dataBaseName`.`users` WHERE `id`='$userId'";
+    $query = "SELECT `role` FROM `$dataBaseName`.`users` WHERE `idUser`='$userId'";
     $result = mysqli_query($GLOBALS['ligacao'], $query);
 
     if ( $result != false ) {
@@ -157,7 +157,7 @@ function getEmail($idUser) {
     $dataBaseName = $GLOBALS['configDataBase']->db;
     mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 
-    $query = "SELECT `email` FROM `$dataBaseName`.`users` WHERE `id`='$idUser'";
+    $query = "SELECT `email` FROM `$dataBaseName`.`users` WHERE `idUser`='$idUser'";
     $result = mysqli_query($GLOBALS['ligacao'], $query);
 
     if ( $result != false ) {

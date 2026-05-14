@@ -51,7 +51,7 @@
 
     $queryString =
         "INSERT INTO `$db`.`users` (`username`, `password`, `email`, `role`, `active`, `token`) " .
-        "VALUES ('$username', '$password', '$email', 'user', 0, '$token')";
+        "VALUES ('$username', '$password', '$email', 'utilizador', 0, '$token')";
 
     mysqli_query($GLOBALS['ligacao'], $queryString);
 
