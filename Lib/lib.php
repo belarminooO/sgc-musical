@@ -171,4 +171,28 @@ function getEmail($idUser) {
     return $userEmail;
 }
 
+function isAuthenticated() {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+
+    return isset($_SESSION['username']);
+}
+
+function requireAuthenticationForCurrentPage($message = "Precisa de iniciar sessão para aceder a este conteúdo privado.") {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+
+    if (!isset($_SESSION['username'])) {
+        $uri = filter_input(INPUT_SERVER, 'REQUEST_URI', FILTER_SANITIZE_URL, FILTER_NULL_ON_FAILURE);
+
+        if ($uri != NULL) {
+            $_SESSION['locationAfterAuth'] = $uri;
+        }
+
+        redirectToPage("formLogin.php", "Autenticação necessária", $message, 2);
+    }
+}
+
 ?>
