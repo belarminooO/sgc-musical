@@ -73,8 +73,7 @@
         <header class="hero">
             <h1>Plataforma de Reviews Musicais</h1>
             <p>
-                Catálogo multimédia com pesquisa, controlo de visibilidade e uma área de detalhe
-                preparada para mostrar capa, descrição e player de áudio.
+                Catálogo
             </p>
         </header>
 
