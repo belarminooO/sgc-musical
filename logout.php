@@ -1,5 +1,9 @@
 <?php
-    session_start();
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+
+    // Fechar a sessão atual.
     session_destroy();
 ?>
 <!DOCTYPE html>

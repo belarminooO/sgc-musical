@@ -1,31 +1,11 @@
 <?php
 
-require_once( "db.php" );
+require_once("db.php");
 
-function getBrowser() {
-    $userBrowser = '';
-    $userAgent = $_SERVER['HTTP_USER_AGENT'];
-
-    if (preg_match('/Trident/i', $userAgent)) {
-        $userBrowser = "Internet Explorer";
-    } elseif (preg_match('/MSIE/i', $userAgent)) {
-        $userBrowser = "Internet Explorer";
-    } elseif (preg_match('/Firefox/i', $userAgent)) {
-        $userBrowser = "Mozilla Firefox";
-    } elseif (preg_match('/Safari/i', $userAgent)) {
-        $userBrowser = "Apple Safari";
-    } elseif (preg_match('/Chrome/i', $userAgent)) {
-        $userBrowser = "Google Chrome";
-    } elseif (preg_match('/Opera/i', $userAgent)) {
-        $userBrowser = "Opera";
-    }
-
-    if (preg_match('/Mobile/i', $userAgent)) {
-        $userBrowser = "Mobile Device";
-    }
-    return $userBrowser;
-}
-
+/*
+ * Apresenta uma página intermédia com uma mensagem informativa e com
+ * redirecionamento automático para o endereço indicado.
+ */
 function redirectToPage($url, $title, $message, $refreshTime = 5) {
     echo "<html>\n";
     echo "  <head>\n";
@@ -34,20 +14,28 @@ function redirectToPage($url, $title, $message, $refreshTime = 5) {
     echo "    <title>$title</title>\n";
     echo "  </head>\n";
     echo "  <body>\n";
-    echo "    <p>$message</p>";
-    echo "    <p>You will be redirect in $refreshTime seconds.</p>";
+    echo "    <p>$message</p>\n";
+    echo "    <p>Será redirecionado dentro de $refreshTime segundos.</p>\n";
     echo "  </body>\n";
     echo "</html>";
-    die();
+    exit();
 }
 
 $DefaultRedirectMessage = <<<EOD
-    <p>Invalid data!</p>
-    <p>Please fill all the requiered fields (marked with *).</p>
+    <p>Dados inválidos.</p>
+    <p>Preencha os campos obrigatórios e volte a tentar.</p>
 EOD;
 
+/*
+ * Reencaminha o utilizador para a página anterior, apresentando uma
+ * mensagem simples antes do redirecionamento automático.
+ */
 function redirectToLastPage($title, $message = NULL, $refreshTime = 5) {
-    $referer = filter_input( INPUT_SERVER, 'HTTP_REFERER', FILTER_SANITIZE_URL, FILTER_NULL_ON_FAILURE);
+    $referer = filter_input(INPUT_SERVER, 'HTTP_REFERER', FILTER_SANITIZE_URL, FILTER_NULL_ON_FAILURE);
+
+    if ($referer == NULL || $referer == "") {
+        $referer = "index.php";
+    }
 
     echo "<html>\n";
     echo "  <head>\n";
@@ -56,30 +44,64 @@ function redirectToLastPage($title, $message = NULL, $refreshTime = 5) {
     echo "    <title>$title</title>\n";
     echo "  </head>\n";
     echo "  <body>\n";
-    if ( $message != NULL ) {
-        echo $message;
-    }
-    else {
+
+    if ($message != NULL) {
+        echo "    <p>$message</p>\n";
+    } else {
         echo $GLOBALS['DefaultRedirectMessage'];
     }
-    echo "    <p>You will be redirect to the last page in $refreshTime seconds.\n";
+
+    echo "    <p>Será redirecionado para a página anterior dentro de $refreshTime segundos.</p>\n";
     echo "  </body>\n";
     echo "</html>";
-    die();
+    exit();
 }
 
-function webAppName() {
-    $uri = explode("/", $_SERVER['REQUEST_URI']);
-    $n = count($uri);
-    $webApp = "";
-    for ($idx = 0; $idx < $n - 1; $idx++) {
-        $webApp .= ($uri[$idx] . "/" );
+/*
+ * Determina o URL base da aplicação a partir do pedido corrente, de
+ * forma a evitar a utilização de endereços fixos no código.
+ */
+function getAppBaseUrl() {
+    $scheme = "http";
+
+    if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != "" && $_SERVER['HTTPS'] != "off") {
+        $scheme = "https";
     }
-    return $webApp;
+
+    $host = $_SERVER['HTTP_HOST'];
+    $path = dirname($_SERVER['SCRIPT_NAME']);
+
+    if ($path == DIRECTORY_SEPARATOR || $path == ".") {
+        $path = "";
+    }
+
+    $path = str_replace("\\", "/", $path);
+
+    if ($path != "" && substr($path, -1) != "/") {
+        $path .= "/";
+    }
+
+    return $scheme . "://" . $host . $path;
 }
 
+/*
+ * Inicia a sessão apenas quando esta ainda não se encontra ativa.
+ */
+function startSessionIfNeeded() {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+}
+
+/*
+ * Valida as credenciais de autenticação. É mantida compatibilidade com
+ * passwords antigas em texto simples, procedendo-se à respetiva
+ * atualização para hash no primeiro login bem sucedido.
+ */
 function isValid($userName, $password) {
     $userOk = -1;
+    $userIdToUpgrade = -1;
+    $passwordToUpgrade = "";
 
     dbConnect(ConfigFile);
 
@@ -87,44 +109,108 @@ function isValid($userName, $password) {
     mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 
     $query =
-        "SELECT * FROM `$dataBaseName`.`users` " .
-        "WHERE `username`='$userName' AND `password`='$password' AND `active`='1'";
-    $result = mysqli_query($GLOBALS['ligacao'], $query);
+        "SELECT `idUser`, `password` " .
+        "FROM `$dataBaseName`.`users` " .
+        "WHERE `username`=? AND `active`=1 LIMIT 1";
 
-    if ( $result != false ) {
-        $userData = mysqli_fetch_array($result);
-        if ( $userData != false ) {
-            $userOk = $userData['idUser'];
+    $stmt = mysqli_prepare($GLOBALS['ligacao'], $query);
+
+    if ($stmt != false) {
+        mysqli_stmt_bind_param($stmt, "s", $userName);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_bind_result($stmt, $idUser, $storedPassword);
+
+        if (mysqli_stmt_fetch($stmt)) {
+            $isPasswordValid = password_verify($password, $storedPassword);
+            $mustUpgradePassword = false;
+
+            if (!$isPasswordValid && $storedPassword === $password) {
+                $isPasswordValid = true;
+                $mustUpgradePassword = true;
+            }
+
+            if ($isPasswordValid) {
+                $userOk = $idUser;
+
+                if (!$mustUpgradePassword && password_needs_rehash($storedPassword, PASSWORD_DEFAULT)) {
+                    $mustUpgradePassword = true;
+                }
+
+                if ($mustUpgradePassword) {
+                    $userIdToUpgrade = $idUser;
+                    $passwordToUpgrade = $password;
+                }
+            }
+        }
+
+        mysqli_stmt_close($stmt);
+    }
+
+    if ($userIdToUpgrade > 0 && $passwordToUpgrade != "") {
+        $newPasswordHash = password_hash($passwordToUpgrade, PASSWORD_DEFAULT);
+
+        if ($newPasswordHash !== false) {
+            $updateQuery =
+                "UPDATE `$dataBaseName`.`users` " .
+                "SET `password`=? " .
+                "WHERE `idUser`=? LIMIT 1";
+
+            $updateStmt = mysqli_prepare($GLOBALS['ligacao'], $updateQuery);
+
+            if ($updateStmt != false) {
+                mysqli_stmt_bind_param($updateStmt, "si", $newPasswordHash, $userIdToUpgrade);
+                mysqli_stmt_execute($updateStmt);
+                mysqli_stmt_close($updateStmt);
+            }
         }
     }
-    mysqli_free_result($result);
 
     dbDisconnect();
 
     return $userOk;
 }
 
+/*
+ * Verifica se já existe um utilizador com um determinado valor num dos
+ * campos autorizados. A lista de campos permitidos é controlada de
+ * forma explícita.
+ */
 function existUserField($field, $value) {
     $exists = false;
+    $allowedFields = array("username", "email", "token");
+
+    if (!in_array($field, $allowedFields, true)) {
+        return false;
+    }
 
     dbConnect(ConfigFile);
 
     $dataBaseName = $GLOBALS['configDataBase']->db;
     mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 
-    $query = "SELECT * FROM `$dataBaseName`.`users` WHERE `$field`='$value'";
-    $result = mysqli_query($GLOBALS['ligacao'], $query);
+    $query =
+        "SELECT 1 " .
+        "FROM `$dataBaseName`.`users` " .
+        "WHERE `$field`=? LIMIT 1";
 
-    if ( $result != false && mysqli_num_rows($result) > 0 ) {
-        $exists = true;
+    $stmt = mysqli_prepare($GLOBALS['ligacao'], $query);
+
+    if ($stmt != false) {
+        mysqli_stmt_bind_param($stmt, "s", $value);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_store_result($stmt);
+        $exists = mysqli_stmt_num_rows($stmt) > 0;
+        mysqli_stmt_close($stmt);
     }
 
-    mysqli_free_result($result);
     dbDisconnect();
 
     return $exists;
 }
 
+/*
+ * Obtém o papel associado a um utilizador.
+ */
 function getRole($userId) {
     $role = "";
 
@@ -133,22 +219,33 @@ function getRole($userId) {
     $dataBaseName = $GLOBALS['configDataBase']->db;
     mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 
-    $query = "SELECT `role` FROM `$dataBaseName`.`users` WHERE `idUser`='$userId'";
-    $result = mysqli_query($GLOBALS['ligacao'], $query);
+    $query =
+        "SELECT `role` " .
+        "FROM `$dataBaseName`.`users` " .
+        "WHERE `idUser`=? LIMIT 1";
 
-    if ( $result != false ) {
-        $userData = mysqli_fetch_array($result);
-        if ( $userData != false ) {
-            $role = $userData['role'];
+    $stmt = mysqli_prepare($GLOBALS['ligacao'], $query);
+
+    if ($stmt != false) {
+        mysqli_stmt_bind_param($stmt, "i", $userId);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_bind_result($stmt, $userRole);
+
+        if (mysqli_stmt_fetch($stmt)) {
+            $role = $userRole;
         }
+
+        mysqli_stmt_close($stmt);
     }
 
-    mysqli_free_result($result);
     dbDisconnect();
 
     return $role;
 }
 
+/*
+ * Obtém o endereço de correio eletrónico associado a um utilizador.
+ */
 function getEmail($idUser) {
     $userEmail = "";
 
@@ -157,41 +254,110 @@ function getEmail($idUser) {
     $dataBaseName = $GLOBALS['configDataBase']->db;
     mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 
-    $query = "SELECT `email` FROM `$dataBaseName`.`users` WHERE `idUser`='$idUser'";
-    $result = mysqli_query($GLOBALS['ligacao'], $query);
+    $query =
+        "SELECT `email` " .
+        "FROM `$dataBaseName`.`users` " .
+        "WHERE `idUser`=? LIMIT 1";
 
-    if ( $result != false ) {
-        $userData = mysqli_fetch_array($result);
-        $userEmail = $userData['email'];
+    $stmt = mysqli_prepare($GLOBALS['ligacao'], $query);
+
+    if ($stmt != false) {
+        mysqli_stmt_bind_param($stmt, "i", $idUser);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_bind_result($stmt, $email);
+
+        if (mysqli_stmt_fetch($stmt)) {
+            $userEmail = $email;
+        }
+
+        mysqli_stmt_close($stmt);
     }
-    mysqli_free_result($result);
 
     dbDisconnect();
 
     return $userEmail;
 }
 
+/*
+ * Indica se existe uma sessão autenticada.
+ */
 function isAuthenticated() {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
-    }
-
+    startSessionIfNeeded();
     return isset($_SESSION['username']);
 }
 
+/*
+ * Garante que a página corrente apenas é apresentada a utilizadores
+ * autenticados. Caso não exista sessão, o endereço pretendido é
+ * guardado para posterior redirecionamento após o login.
+ */
 function requireAuthenticationForCurrentPage($message = "Precisa de iniciar sessão para aceder a este conteúdo privado.") {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
-    }
+    startSessionIfNeeded();
 
     if (!isset($_SESSION['username'])) {
         $uri = filter_input(INPUT_SERVER, 'REQUEST_URI', FILTER_SANITIZE_URL, FILTER_NULL_ON_FAILURE);
 
-        if ($uri != NULL) {
+        if ($uri != NULL && $uri != "") {
             $_SESSION['locationAfterAuth'] = $uri;
         }
 
         redirectToPage("formLogin.php", "Autenticação necessária", $message, 2);
+    }
+}
+
+/*
+ * Lê o identificador do utilizador armazenado em sessão.
+ */
+function getAuthenticatedUserId() {
+    startSessionIfNeeded();
+
+    if (isset($_SESSION['id'])) {
+        return intval($_SESSION['id']);
+    }
+
+    return 0;
+}
+
+/*
+ * Lê o papel do utilizador armazenado em sessão.
+ */
+function getAuthenticatedUserRole() {
+    startSessionIfNeeded();
+
+    if (isset($_SESSION['role'])) {
+        return $_SESSION['role'];
+    }
+
+    return "";
+}
+
+/*
+ * Verifica se o utilizador possui um dos papéis indicados.
+ */
+function userHasRole($roles) {
+    if (!is_array($roles)) {
+        $roles = array($roles);
+    }
+
+    return in_array(getAuthenticatedUserRole(), $roles, true);
+}
+
+/*
+ * Indica se o utilizador corrente pode gerir conteúdos.
+ */
+function canCurrentUserManageContents() {
+    return userHasRole(array("simpatizante", "administrador"));
+}
+
+/*
+ * Garante que a página corrente apenas é apresentada a utilizadores com
+ * o papel apropriado.
+ */
+function requireRoleForCurrentPage($roles, $message = "Nao tem permissao para aceder a esta pagina.") {
+    requireAuthenticationForCurrentPage();
+
+    if (!userHasRole($roles)) {
+        redirectToPage("index.php", "Acesso restrito", $message, 2);
     }
 }
 

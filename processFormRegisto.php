@@ -1,40 +1,57 @@
 <?php
-    ini_set('display_errors', 'On');
-    error_reporting(E_ALL);
-
-    @session_start();
-
     require_once( "Lib/lib.php" );
     require_once( "Lib/db.php" );
+    require_once( "vars.php" );
     require_once( "Lib/phpMailer/src/PHPMailer.php" );
     require_once( "Lib/phpMailer/src/Exception.php" );
     require_once( "Lib/phpMailer/src/SMTP.php" );
+
+    startSessionIfNeeded();
 
     use PHPMailer\PHPMailer\PHPMailer;
     use PHPMailer\PHPMailer\SMTP;
 
     $flags[] = FILTER_NULL_ON_FAILURE;
-
     $method = filter_input( INPUT_SERVER, 'REQUEST_METHOD', FILTER_UNSAFE_RAW, $flags);
 
     if ( $method=='POST') {
         $_INPUT_METHOD = INPUT_POST;
-    } elseif ( $method=='GET') {
+    } else {
         redirectToLastPage("Método Inválido");
     }
 
-    $captcha = filter_input( $_INPUT_METHOD, 'captcha', FILTER_UNSAFE_RAW, $flags);
+    // O CAPTCHA é validado em primeiro lugar, evitando o processamento de
+    // dados quando o pedido não cumpre a verificação base de segurança.
+    $captcha = trim((string) filter_input($_INPUT_METHOD, 'captcha', FILTER_UNSAFE_RAW, $flags));
 
-    if ($captcha == NULL || $_SESSION['captcha'] == NULL || $captcha !== $_SESSION['captcha']) {
+    if ($captcha == NULL || !preg_match($regex_captcha_pattern, $captcha)) {
+        redirectToLastPage("Código Captcha Inválido", "O código de segurança não respeita o formato esperado.");
+    }
+
+    if ($_SESSION['captcha'] == NULL || $captcha !== $_SESSION['captcha']) {
         redirectToLastPage("Código Captcha Inválido", "O código de segurança introduzido está incorreto.");
     }
 
-    $username = filter_input( $_INPUT_METHOD, 'username', FILTER_UNSAFE_RAW, $flags);
-    $password = filter_input( $_INPUT_METHOD, 'password', FILTER_UNSAFE_RAW, $flags);
-    $email    = filter_input( $_INPUT_METHOD, 'email', FILTER_SANITIZE_EMAIL, $flags);
+    // São lidos os dados submetidos pelo formulário.
+    $username = trim((string) filter_input($_INPUT_METHOD, 'username', FILTER_UNSAFE_RAW, $flags));
+    $password = (string) filter_input($_INPUT_METHOD, 'password', FILTER_UNSAFE_RAW, $flags);
+    $email    = trim((string) filter_input($_INPUT_METHOD, 'email', FILTER_UNSAFE_RAW, $flags));
+    
+    $isValidUsername = preg_match($regex_username_pattern, $username);
+    $isValidPassword = preg_match($regex_password_pattern, $password);
+    $isValidEmail = preg_match($regex_email_pattern, $email);
 
-    if ($username == NULL || $password == NULL || $email == NULL) {
+    if ($username === '' || $password === '' || $email === '') {
         redirectToLastPage("Campos em falta", "Preencha todos os campos obrigatórios");
+    } else if (
+        !$isValidUsername ||
+        !$isValidPassword ||
+        !$isValidEmail
+    ) {
+        redirectToLastPage(
+            "Dados invalidos",
+            "Username, email ou password nao respeitam as regras de validacao definidas no formulario."
+        );
     } else if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         redirectToLastPage("Email inválido", "O email introduzido não é válido");
     } else if (existUserField("username", $username)) {
@@ -43,7 +60,14 @@
         redirectToLastPage("Email já existe", "Esse email já está registado");
     }
 
+    // É gerado o token de ativação e a password é protegida com hash
+    // antes de ser persistida.
     $token = md5(uniqid(rand(), true));
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+    if ($passwordHash === false) {
+        redirectToLastPage("Erro interno", "Nao foi possivel proteger a password antes de guardar o registo.");
+    }
 
     dbConnect(ConfigFile);
     $db = $GLOBALS['configDataBase']->db;
@@ -51,27 +75,46 @@
 
     $queryString =
         "INSERT INTO `$db`.`users` (`username`, `password`, `email`, `role`, `active`, `token`) " .
-        "VALUES ('$username', '$password', '$email', 'utilizador', 0, '$token')";
+        "VALUES (?, ?, ?, ?, 0, ?)";
+    $stmt = mysqli_prepare($GLOBALS['ligacao'], $queryString);
 
-    mysqli_query($GLOBALS['ligacao'], $queryString);
+    if ($stmt === false) {
+        dbDisconnect();
+        redirectToLastPage("Erro interno", "Nao foi possivel preparar o registo do utilizador.");
+    }
+
+    $role = "utilizador";
+    mysqli_stmt_bind_param($stmt, "sssss", $username, $passwordHash, $email, $role, $token);
+
+    if (!mysqli_stmt_execute($stmt)) {
+        mysqli_stmt_close($stmt);
+        dbDisconnect();
+        redirectToLastPage("Erro interno", "Nao foi possivel guardar o registo do utilizador.");
+    }
+
+    mysqli_stmt_close($stmt);
 
     dbDisconnect();
 
-    $serverName = filter_input( INPUT_SERVER, 'SERVER_NAME', FILTER_UNSAFE_RAW, $flags);
-    $serverPort = 80;
-    $name = webAppName();
-    $baseUrl = "http://" . $serverName . ":" . $serverPort;
-    $baseNextUrl = $baseUrl . $name;
-
-    $link = $baseNextUrl . "ativarConta.php?token=" . $token;
+    // O link de ativação é construído a partir do URL atual da aplicação.
+    $link = getAppBaseUrl() . "ativarConta.php?token=" . $token;
 
     dbConnect(ConfigFile);
     $db = $GLOBALS['configDataBase']->db;
     mysqli_select_db($GLOBALS['ligacao'], $db);
     $queryResult = mysqli_query($GLOBALS['ligacao'], "SELECT * FROM `$db`.`email-accounts` ORDER BY id DESC LIMIT 1");
-    $record = mysqli_fetch_array($queryResult);
-    mysqli_free_result($queryResult);
+    $record = false;
+
+    if ($queryResult != false) {
+        $record = mysqli_fetch_array($queryResult);
+        mysqli_free_result($queryResult);
+    }
+
     dbDisconnect();
+
+    if ($record == false) {
+        redirectToLastPage("Erro de configuração", "Nao existe uma conta de email configurada para enviar a ativacao.");
+    }
 
     $mail = new PHPMailer;
     $mail->isSMTP();

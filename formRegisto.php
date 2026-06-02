@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <?php
     require_once( "Lib/lib.php" );
+    require_once( "vars.php" );
 ?>
 <html>
     <head>
@@ -12,15 +13,30 @@
     <body>
         <div class="page-shell auth-shell">
             <header class="hero">
-                <h1>Registo na Plataforma</h1>
-                <p>
-                    Crie a sua conta para interagir com o catálogo e preparar o acesso às funcionalidades futuras.
-                </p>
+                <span class="hero-kicker">Nova conta</span>
+                <h1>Criar Conta</h1>
+                <p>Preencha os dados pedidos para criar uma nova conta.</p>
+                <div class="hero-badges">
+                    <span class="stat-chip">Registo com validação</span>
+                    <span class="stat-chip">Ativação por email</span>
+                    <span class="stat-chip">Acesso ao catálogo</span>
+                </div>
             </header>
 
             <div class="topbar">
-                <div>
-                    <strong>Novo utilizador</strong>
+                <div class="brand-block">
+                    <span class="brand-mark">SMI</span>
+                    <div class="brand-copy">
+                        <strong>SMI</strong>
+                        <small>Criação de conta de utilizador.</small>
+                    </div>
+                </div>
+
+                <div class="topbar-user">
+                    <div>
+                        <strong>Novo utilizador</strong>
+                        <small>Preencha os seus dados e confirme o código de segurança.</small>
+                    </div>
                     <span class="pill">Registo</span>
                 </div>
 
@@ -38,17 +54,43 @@
                     <div class="form-grid">
                         <div class="form-field">
                             <label for="username">Username</label>
-                            <input type="text" id="username" name="username" required>
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                <?php echo $field_required; ?>
+                                pattern="<?php echo $regex_username; ?>"
+                                title="<?php echo $title_username; ?>"
+                                minlength="<?php echo $minlength_username; ?>"
+                                maxlength="<?php echo $maxlength_username; ?>"
+                                autocomplete="username">
                         </div>
 
                         <div class="form-field">
                             <label for="email">Email</label>
-                            <input type="email" id="email" name="email" required>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                <?php echo $field_required; ?>
+                                pattern="<?php echo $regex_email; ?>"
+                                title="<?php echo $title_email; ?>"
+                                maxlength="<?php echo $maxlength_email; ?>"
+                                autocomplete="email">
                         </div>
 
                         <div class="form-field">
                             <label for="password">Password</label>
-                            <input type="password" id="password" name="password" required>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                <?php echo $field_required; ?>
+                                pattern="<?php echo $regex_password; ?>"
+                                title="<?php echo $title_password; ?>"
+                                minlength="<?php echo $minlength_password; ?>"
+                                maxlength="<?php echo $maxlength_password; ?>"
+                                autocomplete="new-password">
                         </div>
 
                         <div class="form-field">
@@ -56,7 +98,16 @@
                             <div class="captcha-preview">
                                 <img src="captchaImage.php" alt="Captcha image">
                             </div>
-                            <input type="text" id="captcha" name="captcha" required placeholder="Escreva o código acima">
+                            <input
+                                type="text"
+                                id="captcha"
+                                name="captcha"
+                                <?php echo $field_required; ?>
+                                pattern="<?php echo $regex_captcha; ?>"
+                                title="<?php echo $title_captcha; ?>"
+                                minlength="<?php echo $minlength_captcha; ?>"
+                                maxlength="<?php echo $maxlength_captcha; ?>"
+                                placeholder="Escreva o código acima">
                         </div>
                     </div>
 

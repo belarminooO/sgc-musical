@@ -1,9 +1,11 @@
 <?php
     require_once( "Lib/lib.php" );
     require_once( "Lib/db.php" );
+    require_once( "vars.php" );
 
+    // É determinada a origem do pedido, mantendo compatibilidade com o
+    // estilo de processamento usado nos exemplos da unidade curricular.
     $flags[] = FILTER_NULL_ON_FAILURE;
-
     $method = filter_input( INPUT_SERVER, 'REQUEST_METHOD', FILTER_UNSAFE_RAW, $flags);
 
     if ( $method=='POST') {
@@ -15,25 +17,40 @@
         exit();
     }
 
-    $username = filter_input( $_INPUT_METHOD, 'username', FILTER_UNSAFE_RAW, $flags);
-    $password = filter_input( $_INPUT_METHOD, 'password', FILTER_UNSAFE_RAW, $flags);
+    // São lidos e validados os campos submetidos pelo formulário.
+    $username = trim((string) filter_input($_INPUT_METHOD, 'username', FILTER_UNSAFE_RAW, $flags));
+    $password = (string) filter_input($_INPUT_METHOD, 'password', FILTER_UNSAFE_RAW, $flags);
+    $isValidUsername = preg_match($regex_username_pattern, $username);
+    $isValidPassword = preg_match($regex_password_pattern, $password);
 
-    $serverName = filter_input( INPUT_SERVER, 'SERVER_NAME', FILTER_UNSAFE_RAW, $flags);
-    $serverPort = 80;
-    $name = webAppName();
-    $baseUrl = "http://" . $serverName . ":" . $serverPort;
-    $baseNextUrl = $baseUrl . $name;
+    if (
+        $username === '' ||
+        $password === '' ||
+        !$isValidUsername ||
+        !$isValidPassword
+    ) {
+        redirectToPage(
+            "formLogin.php",
+            "Dados invalidos",
+            "O username ou a password nao respeitam as regras de validacao do formulario.",
+            3
+        );
+    }
 
+    // As credenciais são validadas na base de dados.
     $idUser = isValid($username, $password);
+
     if ( $idUser > 0 ) {
-        session_start();
+        startSessionIfNeeded();
         $_SESSION['username'] = $username;
         $_SESSION['id'] = $idUser;
         $_SESSION['role'] = getRole($idUser);
 
+        // Caso tenha sido pedida previamente uma página protegida, o
+        // utilizador é reenviado para esse endereço após autenticação.
         if (isset($_SESSION['locationAfterAuth'])) {
-            $baseNextUrl = $baseUrl;
             $nextUrl = $_SESSION['locationAfterAuth'];
+            unset($_SESSION['locationAfterAuth']);
         } else {
             $nextUrl = "index.php";
         }
@@ -41,5 +58,6 @@
         $nextUrl = "formLogin.php";
     }
 
-    header( "Location: " . $baseNextUrl . $nextUrl );
+    header( "Location: " . $nextUrl );
+    exit();
 ?>

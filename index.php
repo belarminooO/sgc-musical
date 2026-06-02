@@ -3,15 +3,18 @@
     require_once("Lib/lib.php");
     require_once("Lib/db.php");
 
-    @session_start();
+    startSessionIfNeeded();
 
+    // É lido o termo de pesquisa recebido por GET.
     $search = trim((string) filter_input(INPUT_GET, 'q', FILTER_UNSAFE_RAW));
     $isAuthenticatedUser = isAuthenticated();
+    $canManageContents = canCurrentUserManageContents();
 
     dbConnect(ConfigFile);
     $db = $GLOBALS['configDataBase']->db;
     mysqli_select_db($GLOBALS['ligacao'], $db);
 
+    // É preparado o filtro textual a aplicar na consulta.
     $escapedSearch = mysqli_real_escape_string($GLOBALS['ligacao'], $search);
     $searchCondition = "";
 
@@ -29,11 +32,14 @@
             ")";
     }
 
+    // Utilizadores não autenticados visualizam apenas conteúdos públicos.
     $visibilityCondition = "";
     if (!$isAuthenticatedUser) {
         $visibilityCondition = " AND s.visibility = 'public'";
     }
 
+    // É executada a consulta principal do catálogo, incluindo informação
+    // complementar sobre artista, género, categorias e meta-informação.
     $query =
         "SELECT s.idSong, s.title, s.album, s.year, s.visibility, s.cover, s.audio, s.description, " .
         "a.name AS artist, g.name AS genre, " .
@@ -68,29 +74,51 @@
     <title>SMI - Plataforma Musical</title>
     <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="catalog-page">
     <div class="page-shell">
         <header class="hero">
-            <h1>Plataforma de Reviews Musicais</h1>
-            <p>
-                Catálogo
-            </p>
+            <span class="hero-kicker">SGC Musical</span>
+            <h1>Plataforma Musical</h1>
+            <p>Catálogo de músicas com pesquisa, detalhe e controlo de visibilidade.</p>
+            <div class="hero-badges">
+                <span class="stat-chip"><?php echo $totalSongs; ?> faixas no catálogo</span>
+                <span class="stat-chip"><?php echo $isAuthenticatedUser ? 'Modo autenticado' : 'Modo convidado'; ?></span>
+                <span class="stat-chip"><?php echo $isAuthenticatedUser ? 'Públicas e privadas' : 'Só faixas públicas'; ?></span>
+            </div>
         </header>
 
         <div class="topbar">
-            <div>
+            <div class="brand-block">
+                <span class="brand-mark">SMI</span>
+                <div class="brand-copy">
+                    <strong>SMI</strong>
+                    <small>Catálogo, detalhe e gestão de conteúdos.</small>
+                </div>
+            </div>
+
+            <div class="topbar-user">
                 <?php if (isset($_SESSION['username'])): ?>
-                    <strong>Bem-vindo, <?php echo htmlspecialchars($_SESSION['username']); ?></strong>
+                    <div>
+                        <strong><?php echo htmlspecialchars($_SESSION['username']); ?></strong>
+                        <small>Sessão iniciada.</small>
+                    </div>
                     <span class="pill"><?php echo htmlspecialchars($_SESSION['role']); ?></span>
                 <?php else: ?>
-                    <strong>Modo convidado</strong>
-                    <span class="pill">Apenas conteúdos públicos</span>
+                    <div>
+                        <strong>Modo convidado</strong>
+                        <small>Apenas conteúdos públicos visíveis.</small>
+                    </div>
+                    <span class="pill">Público</span>
                 <?php endif; ?>
             </div>
 
             <nav>
                 <a href="index.php">Catálogo</a>
                 <?php if (isset($_SESSION['username'])): ?>
+                    <?php if ($canManageContents): ?>
+                        <a href="formUploadSong.php">Novo conteúdo</a>
+                        <a href="myContents.php">Meus conteúdos</a>
+                    <?php endif; ?>
                     <a href="logout.php">Logout</a>
                 <?php else: ?>
                     <a href="formLogin.php">Login</a>
@@ -130,32 +158,22 @@
                                     alt="Capa de <?php echo htmlspecialchars($row['title']); ?>">
                             <?php endif; ?>
 
-                            <div>
+                            <div class="song-copy">
                                 <h3><?php echo htmlspecialchars($row['title']); ?></h3>
                                 <p><?php echo htmlspecialchars($row['artist']); ?> • <?php echo htmlspecialchars($row['genre']); ?></p>
+                                <p class="song-summary">
+                                    <?php echo htmlspecialchars($row['album'] ?: 'Single'); ?> •
+                                    <?php echo htmlspecialchars($row['year'] ?: 'Ano n/d'); ?>
+                                </p>
                             </div>
 
-                            <div>
+                            <div class="status-row">
                                 <span class="pill <?php echo ($row['visibility'] === 'private') ? 'private' : ''; ?>">
                                     <?php echo htmlspecialchars($row['visibility']); ?>
                                 </span>
                             </div>
 
-                            <dl>
-                                <dt>Álbum</dt>
-                                <dd><?php echo htmlspecialchars($row['album'] ?: 'Sem álbum'); ?></dd>
-
-                                <dt>Ano</dt>
-                                <dd><?php echo htmlspecialchars($row['year'] ?: 'Não indicado'); ?></dd>
-
-                                <dt>Categorias</dt>
-                                <dd><?php echo htmlspecialchars($row['categoryNames'] !== '' ? $row['categoryNames'] : 'Sem categorias associadas'); ?></dd>
-
-                                <dt>Meta-informação</dt>
-                                <dd><?php echo htmlspecialchars($row['metaValues'] !== '' ? $row['metaValues'] : 'Sem meta-informação adicional'); ?></dd>
-                            </dl>
-
-                            <a href="songDetails.php?id=<?php echo urlencode($row['idSong']); ?>">Ver detalhe</a>
+                            <a class="card-link" href="songDetails.php?id=<?php echo urlencode($row['idSong']); ?>">Ver detalhe</a>
                         </article>
                     <?php endwhile; ?>
                 </div>

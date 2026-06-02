@@ -1,14 +1,7 @@
 <!DOCTYPE html>
 <?php
     require_once( "Lib/lib.php" );
-
-    $flags[] = FILTER_NULL_ON_FAILURE;
-
-    $serverName = filter_input( INPUT_SERVER, 'SERVER_NAME', FILTER_UNSAFE_RAW, $flags);
-
-    $serverPort = 80;
-
-    $name = webAppName();
+    require_once( "vars.php" );
 ?>
 <html>
     <head>
@@ -21,15 +14,30 @@
     <body>
         <div class="page-shell auth-shell">
             <header class="hero">
-                <h1>Plataforma Musical</h1>
-                <p>
-                    Inicie sessão para aceder aos conteúdos privados e acompanhar a evolucao da plataforma.
-                </p>
+                <span class="hero-kicker">Acesso à plataforma</span>
+                <h1>Entrar na Plataforma</h1>
+                <p>Inicie sessão para aceder ao catálogo privado e à sua área pessoal.</p>
+                <div class="hero-badges">
+                    <span class="stat-chip">Faixas públicas e privadas</span>
+                    <span class="stat-chip">Gestão de conteúdos</span>
+                    <span class="stat-chip">Área pessoal</span>
+                </div>
             </header>
 
             <div class="topbar">
-                <div>
-                    <strong>Acesso de utilizador</strong>
+                <div class="brand-block">
+                    <span class="brand-mark">SMI</span>
+                    <div class="brand-copy">
+                        <strong>SMI</strong>
+                        <small>Entrada na plataforma musical.</small>
+                    </div>
+                </div>
+
+                <div class="topbar-user">
+                    <div>
+                        <strong>Acesso de utilizador</strong>
+                        <small>Use as suas credenciais para continuar.</small>
+                    </div>
                     <span class="pill">Login</span>
                 </div>
 
@@ -52,7 +60,12 @@
                                 id="username"
                                 name="username"
                                 placeholder="Introduza o seu username"
-                                required>
+                                <?php echo $field_required; ?>
+                                pattern="<?php echo $regex_username; ?>"
+                                title="<?php echo $title_username; ?>"
+                                minlength="<?php echo $minlength_username; ?>"
+                                maxlength="<?php echo $maxlength_username; ?>"
+                                autocomplete="username">
                         </div>
 
                         <div class="form-field">
@@ -62,7 +75,12 @@
                                 id="password"
                                 name="password"
                                 placeholder="Introduza a sua password"
-                                required>
+                                <?php echo $field_required; ?>
+                                pattern="<?php echo $regex_password; ?>"
+                                title="<?php echo $title_password; ?>"
+                                minlength="<?php echo $minlength_password; ?>"
+                                maxlength="<?php echo $maxlength_password; ?>"
+                                autocomplete="current-password">
                         </div>
                     </div>
 

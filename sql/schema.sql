@@ -110,8 +110,11 @@ CREATE TABLE `smi`.`reviews` (
 ) ENGINE = InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
 -- Conta de email para envio de notificacoes e activacao de conta
+-- Este registo serve apenas de exemplo.
+-- Antes de usar o envio real de emails, o administrador deve substituir
+-- estes valores por uma conta SMTP valida.
 INSERT INTO `smi`.`email-accounts`
   (`accountName`, `smtpServer`, `port`, `useSSL`, `timeout`, `loginName`, `password`, `email`, `displayName`)
 VALUES
-  ('Gmail - SMI', 'smtp.gmail.com', 465, 1, 30,
-   'your_account@example.com', 'your_app_password', 'your_account@example.com', 'SMI App');
+  ('Conta SMTP por configurar', 'smtp.exemplo.com', 465, 1, 30,
+   'utilizador@example.com', 'ALTERAR_PASSWORD_SMTP', 'utilizador@example.com', 'SMI App');

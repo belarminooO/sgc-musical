@@ -3,8 +3,10 @@
     require_once("Lib/lib.php");
     require_once("Lib/db.php");
 
-    @session_start();
+    startSessionIfNeeded();
+    $canManageContents = canCurrentUserManageContents();
 
+    // É validado o identificador recebido por GET.
     $songId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
     if ($songId === false || $songId === null || $songId <= 0) {
@@ -15,6 +17,7 @@
     $db = $GLOBALS['configDataBase']->db;
     mysqli_select_db($GLOBALS['ligacao'], $db);
 
+    // São lidos os dados principais da música selecionada.
     $querySong =
         "SELECT s.idSong, s.title, s.album, s.year, s.cover, s.audio, s.description, s.visibility, s.createdAt, " .
         "a.name AS artist, g.name AS genre, u.username AS createdBy " .
@@ -36,6 +39,8 @@
         redirectToPage("index.php", "Música não encontrada", "Não foi possível encontrar a música pedida.", 2);
     }
 
+    // O acesso é bloqueado quando o conteúdo é privado e não existe
+    // autenticação ativa.
     if ($song['visibility'] === 'private' && !isAuthenticated()) {
         if ($resultSong !== false) {
             mysqli_free_result($resultSong);
@@ -45,6 +50,7 @@
         requireAuthenticationForCurrentPage("A música pedida é privada. Inicie sessão para a visualizar.");
     }
 
+    // São lidas as categorias associadas à música.
     $queryCategories =
         "SELECT c.nameCategory " .
         "FROM `songs-categories` sc " .
@@ -61,6 +67,7 @@
         }
     }
 
+    // É lida a meta-informação associada ao conteúdo.
     $queryMeta =
         "SELECT value " .
         "FROM `songs-meta` " .
@@ -83,11 +90,22 @@
     <title><?php echo htmlspecialchars($song['title']); ?> - Detalhe</title>
     <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="detail-page">
     <div class="page-shell">
         <div class="topbar">
-            <div>
-                <strong><?php echo htmlspecialchars($song['title']); ?></strong>
+            <div class="brand-block">
+                <span class="brand-mark">SMI</span>
+                <div class="brand-copy">
+                    <strong>SMI</strong>
+                    <small>Detalhe da música selecionada.</small>
+                </div>
+            </div>
+
+            <div class="topbar-user">
+                <div>
+                    <strong><?php echo htmlspecialchars($song['title']); ?></strong>
+                    <small><?php echo htmlspecialchars($song['artist']); ?> • <?php echo htmlspecialchars($song['genre']); ?></small>
+                </div>
                 <span class="pill <?php echo ($song['visibility'] === 'private') ? 'private' : ''; ?>">
                     <?php echo htmlspecialchars($song['visibility']); ?>
                 </span>
@@ -96,6 +114,10 @@
             <nav>
                 <a href="index.php">Voltar ao catálogo</a>
                 <?php if (isset($_SESSION['username'])): ?>
+                    <?php if ($canManageContents): ?>
+                        <a href="formUploadSong.php">Novo conteúdo</a>
+                        <a href="myContents.php">Meus conteúdos</a>
+                    <?php endif; ?>
                     <a href="logout.php">Logout</a>
                 <?php else: ?>
                     <a href="formLogin.php">Login</a>
@@ -125,8 +147,18 @@
             </div>
 
             <div class="detail-copy">
-                <h2><?php echo htmlspecialchars($song['title']); ?></h2>
-                <p><?php echo htmlspecialchars($song['artist']); ?> • <?php echo htmlspecialchars($song['genre']); ?></p>
+                <span class="detail-kicker"><?php echo htmlspecialchars($song['album'] ?: 'Single'); ?> • <?php echo htmlspecialchars($song['year'] ?: 'Ano n/d'); ?></span>
+
+                <div class="detail-headline">
+                    <div>
+                        <h2><?php echo htmlspecialchars($song['title']); ?></h2>
+                        <p><?php echo htmlspecialchars($song['artist']); ?> • <?php echo htmlspecialchars($song['genre']); ?></p>
+                    </div>
+
+                    <span class="pill <?php echo ($song['visibility'] === 'private') ? 'private' : ''; ?>">
+                        <?php echo htmlspecialchars($song['visibility']); ?>
+                    </span>
+                </div>
 
                 <section>
                     <dl>
