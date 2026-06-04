@@ -119,6 +119,13 @@
                         <a href="formUploadSong.php">Novo conteúdo</a>
                         <a href="myContents.php">Meus conteúdos</a>
                     <?php endif; ?>
+
+                    <?php if (userHasRole("administrador")): ?>
+                        <a href="admin.php">Administração</a>
+                    <?php endif; ?>
+
+                    
+                    <a href="subscriptions.php">Subscrições</a> 
                     <a href="logout.php">Logout</a>
                 <?php else: ?>
                     <a href="formLogin.php">Login</a>

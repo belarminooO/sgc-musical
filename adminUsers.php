@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8'>
+    <title>Utilizadores</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <?php
+    require_once("Lib/lib.php");
+    require_once("Lib/db.php");
+
+    startSessionIfNeeded();
+
+    requireRoleForCurrentPage(
+        array("administrador"),
+        "Apenas administradores podem gerir utilizadores."
+    );
+
+    dbConnect(ConfigFile);
+
+    $db = $GLOBALS['configDataBase']->db;
+    mysqli_select_db($GLOBALS['ligacao'], $db);
+
+    $query = "SELECT `idUser`,`username`,`email`,`role`,`active`
+          FROM `$db`.`users` ORDER BY `username`";
+
+    $result = mysqli_query($GLOBALS['ligacao'], $query);
+    ?>
+
+    <h1>Utilizadores</h1>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Utilizador</th>
+                <th>Email</th>
+                <th>Papel</th>
+                <th>Ativo</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+
+        <?php
+        while ($u = mysqli_fetch_array($result)) {
+            $id = $u['idUser'];
+
+            echo "<tr>";
+
+            echo "<td>" . $u['username'] . "</td>";
+            echo "<td>" . $u['email'] . "</td>";
+
+            echo "<td>";
+            echo "<form action='processAdminUser.php' method='post'>";
+            echo "<input type='hidden' name='action' value='setRole'>";
+            echo "<input type='hidden' name='idUser' value='$id'>";
+            echo "<select name='role'>";
+
+            echo "<option" . ($u['role'] == 'utilizador' ? " selected" : "") . ">utilizador</option>";
+            echo "<option" . ($u['role'] == 'simpatizante' ? " selected" : "") . ">simpatizante</option>";
+            echo "<option" . ($u['role'] == 'administrador' ? " selected" : "") . ">administrador</option>";
+
+            echo "</select>";
+            echo "<input type='submit' value='Guardar'>";
+            echo "</form>";
+            echo "</td>";
+
+            echo "<td>" . ($u['active'] ? "sim" : "não") . "</td>";
+
+            echo "<td>";
+            echo "<a href='processAdminUser.php?action=toggle&idUser=$id'>Ativar/Desativar</a> ";
+            echo "<a href='processAdminUser.php?action=delete&idUser=$id'>Apagar</a>";
+            echo "</td>";
+
+            echo "</tr>";
+        }
+        ?>
+
+    </table>
+
+    <br>
+
+    <a href="admin.php">Voltar</a>
+
+    <?php
+    mysqli_free_result($result);
+    dbDisconnect();
+    ?>
+
+</body>
+
+</html>

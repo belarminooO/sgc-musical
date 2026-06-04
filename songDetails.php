@@ -82,6 +82,15 @@
             $metaValues[] = $meta['value'];
         }
     }
+
+    $queryReviews = "SELECT r.rating, r.text, u.username " .
+          "FROM `reviews` r " .
+          "JOIN `users` u ON u.idUser = r.idUser " .
+          "WHERE r.idSong = " . intval($songId) . " " .
+          "ORDER BY r.created DESC";
+
+      $resultReviews = mysqli_query($GLOBALS['ligacao'], $queryReviews);
+
 ?>
 <html>
 <head>
@@ -207,6 +216,48 @@
                     <?php endif; ?>
                 </section>
 
+                <section>
+                    <h3>Letra</h3>
+
+                    <button type="button"
+                        onclick="CarregarLetra('<?php echo $song['artist']; ?>', '<?php echo $song['title']; ?>')">
+                        Mostrar letra
+                    </button>
+
+                    <div id="lyrics"></div>
+                </section>
+
+                <section>
+                    <h3>Avaliações</h3>
+
+                    <?php
+                    while ($rev = mysqli_fetch_array($resultReviews)) {
+                        echo "<p><b>" . $rev['username'] . "</b> (" . $rev['rating'] .
+                            "/5)<br>" . $rev['text'] . "</p>";
+                    }
+
+                    mysqli_free_result($resultReviews);
+                    ?>
+
+                    <?php if (isAuthenticated()) { ?>
+                        <form action="processReview.php" method="post">
+                            <input type="hidden" name="idSong" value="<?php echo intval($songId); ?>">
+
+                            <select name="rating">
+                                <option>5</option>
+                                <option>4</option>
+                                <option>3</option>
+                                <option>2</option>
+                                <option>1</option>
+                            </select>
+
+                            <input type="text" name="text" value="comentario">
+
+                            <input type="submit" value="Avaliar">
+                        </form>
+                    <?php } ?>
+                </section>
+
                 <?php if (empty($song['audio'])): ?>
                     <section>
                         <h3>Áudio</h3>
@@ -234,5 +285,6 @@
 
         dbDisconnect();
     ?>
+<script src="scripts/lyrics.js"></script>
 </body>
 </html>

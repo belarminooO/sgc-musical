@@ -528,6 +528,7 @@
 
     mysqli_commit($GLOBALS['ligacao']);
     dbDisconnect();
+    notificarNovoConteudo($title, $selectedCategoryIds);
 
     redirectToContentsPage(
         "uploaded",

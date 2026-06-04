@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8'>
+    <title>Categorias</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <?php
+    require_once("Lib/lib.php");
+    require_once("Lib/db.php");
+
+    startSessionIfNeeded();
+    requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
+
+    dbConnect(ConfigFile);
+    $dataBaseName = $GLOBALS['configDataBase']->db;
+    mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
+
+    $query = "SELECT `idCategory`, `nameCategory`, `typeCategory` FROM `$dataBaseName`.`categories` ORDER BY `typeCategory`, `nameCategory`";
+    $resultQuery = mysqli_query($GLOBALS['ligacao'], $query);
+    ?>
+
+    <h1>Categorias</h1>
+
+    <form action="processAdminCategory.php" method="post">
+        <input type="text" name="name" value="nova categoria">
+        <select name="type">
+            <option value="primary">primary</option>
+            <option value="secondary">secondary</option>
+        </select>
+        <input type="submit" value="Criar">
+    </form>
+
+    <table>
+        <tr>
+            <th>Nome</th>
+            <th>Tipo</th>
+            <th>Ação</th>
+        </tr>
+
+        <?php
+        while ($record = mysqli_fetch_array($resultQuery)) {
+            $id = $record['idCategory'];
+
+            echo "<tr>";
+            echo "<td>" . $record['nameCategory'] . "</td>";
+            echo "<td>" . $record['typeCategory'] . "</td>";
+            echo "<td><a href='processAdminCategory.php?action=delete&idCategory=$id'>Apagar</a></td>";
+            echo "</tr>";
+        }
+
+        mysqli_free_result($resultQuery);
+        dbDisconnect();
+        ?>
+    </table>
+
+    <br><a href="admin.php">Voltar</a>
+</body>
+
+</html>

@@ -1,3 +1,9 @@
+CREATE DATABASE IF NOT EXISTS `smi`
+  CHARACTER SET utf8
+  COLLATE utf8_unicode_ci;
+
+USE `smi`;
+
 -- Tabela de utilizadores
 CREATE TABLE `smi`.`users` (
   `idUser`   INT NOT NULL AUTO_INCREMENT,

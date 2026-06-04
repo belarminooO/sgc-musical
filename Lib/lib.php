@@ -360,5 +360,62 @@ function requireRoleForCurrentPage($roles, $message = "Nao tem permissao para ac
         redirectToPage("index.php", "Acesso restrito", $message, 2);
     }
 }
+function notificarNovoConteudo($tituloSong, $categoriaIds)
+{
+    if (count($categoriaIds) == 0) {
+        return;
+    }
+
+    require_once(__DIR__ . "/phpMailer/src/PHPMailer.php");
+    require_once(__DIR__ . "/phpMailer/src/Exception.php");
+    require_once(__DIR__ . "/phpMailer/src/SMTP.php");
+
+    dbConnect(ConfigFile);
+
+    $dataBaseName = $GLOBALS['configDataBase']->db;
+
+    mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
+
+    $query = "SELECT * FROM `$dataBaseName`.`email-accounts` ORDER BY `id` DESC LIMIT 1";
+
+    $resultQuery = mysqli_query($GLOBALS['ligacao'], $query);
+
+    $record = mysqli_fetch_array($resultQuery);
+
+    mysqli_free_result($resultQuery);
+
+    $lista = implode(",", $categoriaIds);
+
+    $query = "SELECT DISTINCT u.`email`, u.`username` " .
+        "FROM `$dataBaseName`.`users-subscriptions` s " .
+        "JOIN `$dataBaseName`.`users` u ON u.`idUser` = s.`idUser` " .
+        "WHERE s.`idCategory` IN ($lista) AND u.`active` = 1";
+
+    $resultDest = mysqli_query($GLOBALS['ligacao'], $query);
+
+    $mail = new PHPMailer\PHPMailer\PHPMailer;
+
+    $mail->isSMTP();
+    $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+    $mail->Host = $record['smtpServer'];
+    $mail->Port = intval($record['port']);
+    $mail->SMTPAuth = true;
+    $mail->Username = $record['loginName'];
+    $mail->Password = $record['password'];
+    $mail->CharSet = 'UTF-8';
+    $mail->setFrom($record['email'], $record['displayName']);
+
+    while ($dest = mysqli_fetch_array($resultDest)) {
+        $mail->clearAddresses();
+        $mail->addAddress($dest['email'], $dest['username']);
+        $mail->Subject = "Novo conteudo: $tituloSong";
+        $mail->Body = "Ola " . $dest['username'] . ",\n\nFoi adicionado:\n$tituloSong";
+        $mail->send();
+    }
+
+    mysqli_free_result($resultDest);
+
+    dbDisconnect();
+}
 
 ?>
