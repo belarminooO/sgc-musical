@@ -7,13 +7,13 @@
    $regex_genre = "^[A-Za-zÀ-ÖØ-öø-ÿ0-9][A-Za-zÀ-ÖØ-öø-ÿ0-9 /&_-]{0,99}$";
    $regex_secondary_categories = "^[A-Za-zÀ-ÖØ-öø-ÿ0-9 ,;._'()/-]{0,255}$";
 
-   $regex_email_pattern = "/" . $regex_email . "/";
-   $regex_username_pattern = "/" . $regex_username . "/";
-   $regex_password_pattern = "/" . $regex_password . "/";
-   $regex_captcha_pattern = "/" . $regex_captcha . "/";
-   $regex_song_text_pattern = "/" . $regex_song_text . "/u";
-   $regex_genre_pattern = "/" . $regex_genre . "/u";
-   $regex_secondary_categories_pattern = "/" . $regex_secondary_categories . "/u";
+   $regex_email_pattern = "~" . $regex_email . "~";
+   $regex_username_pattern = "~" . $regex_username . "~";
+   $regex_password_pattern = "~" . $regex_password . "~";
+   $regex_captcha_pattern = "~" . $regex_captcha . "~";
+   $regex_song_text_pattern = "~" . $regex_song_text . "~u";
+   $regex_genre_pattern = "~" . $regex_genre . "~u";
+   $regex_secondary_categories_pattern = "~" . $regex_secondary_categories . "~u";
 
    $field_required = "required";
 
