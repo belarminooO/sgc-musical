@@ -161,7 +161,7 @@
                             <?php if (!empty($row['cover'])): ?>
                                 <img
                                     class="song-cover"
-                                    src="<?php echo htmlspecialchars($row['cover']); ?>"
+                                    src="serveCover.php?id=<?php echo urlencode($row['idSong']); ?>"
                                     alt="Capa de <?php echo htmlspecialchars($row['title']); ?>">
                             <?php endif; ?>
 

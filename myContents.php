@@ -169,7 +169,7 @@
                             <?php if (!empty($song['cover'])): ?>
                                 <img
                                     class="song-cover"
-                                    src="<?php echo htmlspecialchars($song['cover']); ?>"
+                                    src="serveCover.php?id=<?php echo urlencode($song['idSong']); ?>"
                                     alt="Capa de <?php echo htmlspecialchars($song['title']); ?>">
                             <?php endif; ?>
 

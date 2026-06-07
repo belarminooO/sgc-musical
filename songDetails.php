@@ -135,7 +135,7 @@
                 <?php if (!empty($song['cover'])): ?>
                     <img
                         class="detail-cover"
-                        src="<?php echo htmlspecialchars($song['cover']); ?>"
+                        src="serveCover.php?id=<?php echo urlencode($song['idSong']); ?>"
                         alt="Capa de <?php echo htmlspecialchars($song['title']); ?>">
                 <?php else: ?>
                     <div class="card empty-state">
@@ -145,7 +145,7 @@
 
                 <?php if (!empty($song['audio'])): ?>
                     <audio controls preload="none">
-                        <source src="<?php echo htmlspecialchars($song['audio']); ?>">
+                        <source src="serveAudio.php?id=<?php echo urlencode($song['idSong']); ?>">
                         O seu browser não suporta reprodução de áudio HTML5.
                     </audio>
                 <?php endif; ?>
