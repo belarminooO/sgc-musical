@@ -37,4 +37,18 @@
    $minlength_genre = 1;
    $maxlength_genre = 100;
    $maxlength_secondary_categories = 255;
+   $regex_config_text = "^[A-Za-z0-9._:/ -]{1,128}$";
+   $regex_config_text_pattern = "~" . $regex_config_text . "~";
+
+   $title_review_text = "Escreva um comentario entre 1 e 1000 caracteres.";
+   $title_config_text = "Use letras, numeros, espacos e sinais simples como ponto, hifen, underscore, dois pontos ou barra.";
+
+   $minlength_review_text = 1;
+   $maxlength_review_text = 1000;
+   $min_port = 1;
+   $max_port = 65535;
+   $min_timeout = 1;
+   $max_timeout = 120;
+   $maxlength_config_text = 128;
+   $maxlength_config_password = 255;
 ?>

@@ -86,22 +86,56 @@
                 <div class="form-grid two-columns">
                     <div class="form-field">
                         <label for="title">Título</label>
-                        <input type="text" id="title" name="title" value="<?php echo htmlspecialchars($song['title']); ?>" required>
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            value="<?php echo htmlspecialchars($song['title']); ?>"
+                            required
+                            pattern="<?php echo $regex_song_text; ?>"
+                            title="<?php echo $title_song_text; ?>"
+                            minlength="<?php echo $minlength_song_text; ?>"
+                            maxlength="<?php echo $maxlength_song_text; ?>">
                     </div>
 
                     <div class="form-field">
                         <label for="artist">Artista</label>
-                        <input type="text" id="artist" name="artist" value="<?php echo htmlspecialchars($song['artist']); ?>" required>
+                        <input
+                            type="text"
+                            id="artist"
+                            name="artist"
+                            value="<?php echo htmlspecialchars($song['artist']); ?>"
+                            required
+                            pattern="<?php echo $regex_song_text; ?>"
+                            title="<?php echo $title_song_text; ?>"
+                            minlength="<?php echo $minlength_song_text; ?>"
+                            maxlength="<?php echo $maxlength_song_text; ?>">
                     </div>
 
                     <div class="form-field">
                         <label for="genre">Género</label>
-                        <input type="text" id="genre" name="genre" value="<?php echo htmlspecialchars($song['genre']); ?>" required>
+                        <input
+                            type="text"
+                            id="genre"
+                            name="genre"
+                            value="<?php echo htmlspecialchars($song['genre']); ?>"
+                            required
+                            pattern="<?php echo $regex_genre; ?>"
+                            title="<?php echo $title_genre; ?>"
+                            minlength="<?php echo $minlength_genre; ?>"
+                            maxlength="<?php echo $maxlength_genre; ?>">
                     </div>
 
                     <div class="form-field">
                         <label for="album">Álbum</label>
-                        <input type="text" id="album" name="album" value="<?php echo htmlspecialchars($song['album']); ?>">
+                        <input
+                            type="text"
+                            id="album"
+                            name="album"
+                            value="<?php echo htmlspecialchars($song['album']); ?>"
+                            pattern="<?php echo $regex_song_text; ?>"
+                            title="<?php echo $title_song_text; ?>"
+                            maxlength="<?php echo $maxlength_song_text; ?>">
                     </div>
 
                     <div class="form-field">
@@ -120,7 +154,7 @@
 
                 <div class="form-field">
                     <label for="description">Descrição</label>
-                    <textarea id="description" name="description" class="textarea-large"><?php echo htmlspecialchars($song['description']); ?></textarea>
+                    <textarea id="description" name="description" class="textarea-large" maxlength="5000"><?php echo htmlspecialchars($song['description']); ?></textarea>
                 </div>
 
                 <div class="form-actions">

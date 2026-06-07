@@ -11,6 +11,7 @@
     <?php
     require_once("Lib/lib.php");
     require_once("Lib/db.php");
+    require_once("vars.php");
 
     startSessionIfNeeded();
     requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
@@ -26,8 +27,15 @@
     <h1>Categorias</h1>
 
     <form action="processAdminCategory.php" method="post">
-        <input type="text" name="name" value="nova categoria">
-        <select name="type">
+        <input
+            type="text"
+            name="name"
+            placeholder="nova categoria"
+            required
+            pattern="<?php echo $regex_genre; ?>"
+            maxlength="<?php echo $maxlength_genre; ?>"
+            title="<?php echo $title_genre; ?>">
+        <select name="type" required>
             <option value="primary">primary</option>
             <option value="secondary">secondary</option>
         </select>
@@ -46,9 +54,9 @@
             $id = $record['idCategory'];
 
             echo "<tr>";
-            echo "<td>" . $record['nameCategory'] . "</td>";
-            echo "<td>" . $record['typeCategory'] . "</td>";
-            echo "<td><a href='processAdminCategory.php?action=delete&idCategory=$id'>Apagar</a></td>";
+            echo "<td>" . htmlspecialchars($record['nameCategory']) . "</td>";
+            echo "<td>" . htmlspecialchars($record['typeCategory']) . "</td>";
+            echo "<td><a href='processAdminCategory.php?action=delete&idCategory=" . intval($id) . "'>Apagar</a></td>";
             echo "</tr>";
         }
 

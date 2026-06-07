@@ -11,6 +11,7 @@
     <?php
     require_once("Lib/lib.php");
     require_once("Lib/db.php");
+    require_once("vars.php");
 
     startSessionIfNeeded();
     requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
@@ -25,27 +26,48 @@
     <form action="processAdminDatabase.php" method="post">
         <p>
             Host:
-            <input type="text" name="host" value="<?php echo $dataBase->host; ?>">
+            <input
+                type="text"
+                name="host"
+                value="<?php echo htmlspecialchars($dataBase->host); ?>"
+                required
+                pattern="<?php echo $regex_config_text; ?>"
+                maxlength="<?php echo $maxlength_config_text; ?>"
+                title="<?php echo $title_config_text; ?>">
         </p>
 
         <p>
             Porto:
-            <input type="text" name="port" value="<?php echo $dataBase->port; ?>">
+            <input type="number" name="port" value="<?php echo intval($dataBase->port); ?>" required min="<?php echo $min_port; ?>" max="<?php echo $max_port; ?>">
         </p>
 
         <p>
             Base de dados:
-            <input type="text" name="db" value="<?php echo $dataBase->db; ?>">
+            <input
+                type="text"
+                name="db"
+                value="<?php echo htmlspecialchars($dataBase->db); ?>"
+                required
+                pattern="<?php echo $regex_config_text; ?>"
+                maxlength="<?php echo $maxlength_config_text; ?>"
+                title="<?php echo $title_config_text; ?>">
         </p>
 
         <p>
             Utilizador:
-            <input type="text" name="username" value="<?php echo $dataBase->username; ?>">
+            <input
+                type="text"
+                name="username"
+                value="<?php echo htmlspecialchars($dataBase->username); ?>"
+                required
+                pattern="<?php echo $regex_config_text; ?>"
+                maxlength="<?php echo $maxlength_config_text; ?>"
+                title="<?php echo $title_config_text; ?>">
         </p>
 
         <p>
             Password:
-            <input type="text" name="password" value="<?php echo $dataBase->password; ?>">
+            <input type="text" name="password" value="<?php echo htmlspecialchars($dataBase->password); ?>" required maxlength="<?php echo $maxlength_config_password; ?>">
         </p>
 
         <p>

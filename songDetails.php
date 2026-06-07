@@ -2,11 +2,11 @@
 <?php
     require_once("Lib/lib.php");
     require_once("Lib/db.php");
+    require_once("vars.php");
 
     startSessionIfNeeded();
     $canManageContents = canCurrentUserManageContents();
 
-    // É validado o identificador recebido por GET.
     $songId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
     if ($songId === false || $songId === null || $songId <= 0) {
@@ -17,7 +17,6 @@
     $db = $GLOBALS['configDataBase']->db;
     mysqli_select_db($GLOBALS['ligacao'], $db);
 
-    // São lidos os dados principais da música selecionada.
     $querySong =
         "SELECT s.idSong, s.title, s.album, s.year, s.cover, s.audio, s.description, s.visibility, s.createdAt, " .
         "a.name AS artist, g.name AS genre, u.username AS createdBy " .
@@ -39,8 +38,7 @@
         redirectToPage("index.php", "Música não encontrada", "Não foi possível encontrar a música pedida.", 2);
     }
 
-    // O acesso é bloqueado quando o conteúdo é privado e não existe
-    // autenticação ativa.
+
     if ($song['visibility'] === 'private' && !isAuthenticated()) {
         if ($resultSong !== false) {
             mysqli_free_result($resultSong);
@@ -50,7 +48,6 @@
         requireAuthenticationForCurrentPage("A música pedida é privada. Inicie sessão para a visualizar.");
     }
 
-    // São lidas as categorias associadas à música.
     $queryCategories =
         "SELECT c.nameCategory " .
         "FROM `songs-categories` sc " .
@@ -67,7 +64,6 @@
         }
     }
 
-    // É lida a meta-informação associada ao conteúdo.
     $queryMeta =
         "SELECT value " .
         "FROM `songs-meta` " .
@@ -220,7 +216,7 @@
                     <h3>Letra</h3>
 
                     <button type="button"
-                        onclick="CarregarLetra('<?php echo $song['artist']; ?>', '<?php echo $song['title']; ?>')">
+                        onclick='CarregarLetra(<?php echo json_encode($song['artist'], JSON_HEX_APOS | JSON_HEX_QUOT); ?>, <?php echo json_encode($song['title'], JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'>
                         Mostrar letra
                     </button>
 
@@ -232,8 +228,8 @@
 
                     <?php
                     while ($rev = mysqli_fetch_array($resultReviews)) {
-                        echo "<p><b>" . $rev['username'] . "</b> (" . $rev['rating'] .
-                            "/5)<br>" . $rev['text'] . "</p>";
+                        echo "<p><b>" . htmlspecialchars($rev['username']) . "</b> (" . intval($rev['rating']) .
+                            "/5)<br>" . nl2br(htmlspecialchars($rev['text'])) . "</p>";
                     }
 
                     mysqli_free_result($resultReviews);
@@ -243,15 +239,22 @@
                         <form action="processReview.php" method="post">
                             <input type="hidden" name="idSong" value="<?php echo intval($songId); ?>">
 
-                            <select name="rating">
-                                <option>5</option>
-                                <option>4</option>
-                                <option>3</option>
-                                <option>2</option>
-                                <option>1</option>
+                            <select name="rating" required>
+                                <option value="5">5</option>
+                                <option value="4">4</option>
+                                <option value="3">3</option>
+                                <option value="2">2</option>
+                                <option value="1">1</option>
                             </select>
 
-                            <input type="text" name="text" value="comentario">
+                            <input
+                                type="text"
+                                name="text"
+                                required
+                                minlength="<?php echo $minlength_review_text; ?>"
+                                maxlength="<?php echo $maxlength_review_text; ?>"
+                                title="<?php echo $title_review_text; ?>"
+                                placeholder="Comentario">
 
                             <input type="submit" value="Avaliar">
                         </form>

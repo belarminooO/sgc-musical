@@ -23,8 +23,7 @@ $action = filter_input(
 $idUser = filter_input(
     $_INPUT_METHOD,
     'idUser',
-    FILTER_SANITIZE_NUMBER_INT,
-    $flags
+    FILTER_VALIDATE_INT
 );
 
 $role = filter_input(
@@ -33,6 +32,25 @@ $role = filter_input(
     FILTER_UNSAFE_RAW,
     $flags
 );
+
+$allowedActions = array("toggle", "delete", "setRole");
+$allowedRoles = array("utilizador", "simpatizante", "administrador");
+
+if (!in_array($action, $allowedActions, true)) {
+    redirectToPage("adminUsers.php", "Acao invalida", "A acao indicada nao e permitida.", 2);
+}
+
+if ($idUser === false || $idUser === NULL || $idUser <= 0) {
+    redirectToPage("adminUsers.php", "Utilizador invalido", "O utilizador indicado nao e valido.", 2);
+}
+
+if ($action == "setRole") {
+    $role = trim((string) $role);
+
+    if ($_SERVER['REQUEST_METHOD'] != 'POST' || !in_array($role, $allowedRoles, true)) {
+        redirectToPage("adminUsers.php", "Papel invalido", "O papel escolhido nao e suportado.", 2);
+    }
+}
 
 dbConnect(ConfigFile);
 
@@ -60,6 +78,7 @@ if ($action == 'toggle') {
     mysqli_query($GLOBALS['ligacao'], $query);
 
 } else {
+    $role = mysqli_real_escape_string($GLOBALS['ligacao'], $role);
 
     $query = "
         UPDATE `$dataBaseName`.`users`

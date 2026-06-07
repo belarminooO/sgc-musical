@@ -11,6 +11,7 @@
     <?php
     require_once("Lib/lib.php");
     require_once("Lib/db.php");
+    require_once("vars.php");
 
     startSessionIfNeeded();
     requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
@@ -33,51 +34,65 @@
     <h1>Configuração de Email / SMTP</h1>
 
     <form action="processAdminEmail.php" method="post">
-        <input type="hidden" name="id" value="<?php echo $record['id']; ?>">
+        <input type="hidden" name="id" value="<?php echo intval($record['id']); ?>">
 
         <p>
             Servidor SMTP:
-            <input type="text" name="smtpServer" value="<?php echo $record['smtpServer']; ?>">
+            <input
+                type="text"
+                name="smtpServer"
+                value="<?php echo htmlspecialchars($record['smtpServer']); ?>"
+                required
+                pattern="<?php echo $regex_config_text; ?>"
+                maxlength="<?php echo $maxlength_config_text; ?>"
+                title="<?php echo $title_config_text; ?>">
         </p>
 
         <p>
             Porto:
-            <input type="text" name="port" value="<?php echo $record['port']; ?>">
+            <input type="number" name="port" value="<?php echo intval($record['port']); ?>" required min="<?php echo $min_port; ?>" max="<?php echo $max_port; ?>">
         </p>
 
         <p>
             SSL (1 ou 0):
-            <input type="text" name="useSSL" value="<?php echo $record['useSSL']; ?>">
+            <input type="number" name="useSSL" value="<?php echo intval($record['useSSL']); ?>" required min="0" max="1">
         </p>
 
         <p>
             Timeout:
-            <input type="text" name="timeout" value="<?php echo $record['timeout']; ?>">
+            <input type="number" name="timeout" value="<?php echo intval($record['timeout']); ?>" required min="<?php echo $min_timeout; ?>" max="<?php echo $max_timeout; ?>">
         </p>
 
         <p>
             Login:
-            <input type="text" name="loginName" value="<?php echo $record['loginName']; ?>">
+            <input type="text" name="loginName" value="<?php echo htmlspecialchars($record['loginName']); ?>" required maxlength="<?php echo $maxlength_config_text; ?>">
         </p>
 
         <p>
             Password:
-            <input type="text" name="password" value="<?php echo $record['password']; ?>">
+            <input type="text" name="password" value="<?php echo htmlspecialchars($record['password']); ?>" required maxlength="<?php echo $maxlength_config_text; ?>">
         </p>
 
         <p>
             Email:
-            <input type="text" name="email" value="<?php echo $record['email']; ?>">
+            <input
+                type="email"
+                name="email"
+                value="<?php echo htmlspecialchars($record['email']); ?>"
+                required
+                pattern="<?php echo $regex_email; ?>"
+                maxlength="<?php echo $maxlength_email; ?>"
+                title="<?php echo $title_email; ?>">
         </p>
 
         <p>
             Nome a mostrar:
-            <input type="text" name="displayName" value="<?php echo $record['displayName']; ?>">
+            <input type="text" name="displayName" value="<?php echo htmlspecialchars($record['displayName']); ?>" required maxlength="<?php echo $maxlength_config_text; ?>">
         </p>
 
         <p>
             Nome da conta:
-            <input type="text" name="accountName" value="<?php echo $record['accountName']; ?>">
+            <input type="text" name="accountName" value="<?php echo htmlspecialchars($record['accountName']); ?>" required maxlength="32">
         </p>
 
         <p>

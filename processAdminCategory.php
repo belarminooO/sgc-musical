@@ -1,6 +1,7 @@
 <?php
     require_once("Lib/lib.php");
     require_once("Lib/db.php");
+    require_once("vars.php");
 
     startSessionIfNeeded();
     requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
@@ -23,17 +24,43 @@
         $idCategory = filter_input(
             $_INPUT_METHOD,
             'idCategory',
-            FILTER_SANITIZE_NUMBER_INT,
-            $flags
+            FILTER_VALIDATE_INT
         );
+
+        if ($idCategory === false || $idCategory === NULL || $idCategory <= 0) {
+            dbDisconnect();
+            redirectToPage("adminCategories.php", "Categoria invalida", "A categoria pedida nao existe.", 2);
+        }
+
+        $idCategory = intval($idCategory);
         $query = "DELETE FROM `$dataBaseName`.`categories` WHERE `idCategory`=$idCategory";
         mysqli_query($GLOBALS['ligacao'], $query);
     } else {
-        $name = filter_input(INPUT_POST, 'name', FILTER_UNSAFE_RAW, $flags);
-        $type = filter_input(INPUT_POST, 'type', FILTER_UNSAFE_RAW, $flags);
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') {
+            dbDisconnect();
+            redirectToPage("adminCategories.php", "Metodo invalido", "A criacao de categorias tem de ser feita por POST.", 2);
+        }
+
+        $name = trim((string) filter_input(INPUT_POST, 'name', FILTER_UNSAFE_RAW, $flags));
+        $type = trim((string) filter_input(INPUT_POST, 'type', FILTER_UNSAFE_RAW, $flags));
         $idUser = getAuthenticatedUserId();
 
-        $query = "INSERT INTO `$dataBaseName`.`categories` (`nameCategory`, `typeCategory`, `idUser`) VALUES ('$name', '$type', $idUser)";
+        if ($name == "" || !preg_match($regex_genre_pattern, $name)) {
+            dbDisconnect();
+            redirectToPage("adminCategories.php", "Categoria invalida", "O nome da categoria nao respeita as regras do formulario.", 2);
+        }
+
+        if (!in_array($type, array("primary", "secondary"), true)) {
+            dbDisconnect();
+            redirectToPage("adminCategories.php", "Tipo invalido", "O tipo de categoria indicado nao e suportado.", 2);
+        }
+
+        $name = mysqli_real_escape_string($GLOBALS['ligacao'], $name);
+        $type = mysqli_real_escape_string($GLOBALS['ligacao'], $type);
+        $idUser = intval($idUser);
+
+        $query = "INSERT INTO `$dataBaseName`.`categories` (`nameCategory`, `typeCategory`, `idUser`) " .
+                 "VALUES ('$name', '$type', $idUser)";
         mysqli_query($GLOBALS['ligacao'], $query);
     }
 

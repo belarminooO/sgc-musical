@@ -51,18 +51,18 @@
 
             echo "<tr>";
 
-            echo "<td>" . $u['username'] . "</td>";
-            echo "<td>" . $u['email'] . "</td>";
+            echo "<td>" . htmlspecialchars($u['username']) . "</td>";
+            echo "<td>" . htmlspecialchars($u['email']) . "</td>";
 
             echo "<td>";
             echo "<form action='processAdminUser.php' method='post'>";
             echo "<input type='hidden' name='action' value='setRole'>";
             echo "<input type='hidden' name='idUser' value='$id'>";
-            echo "<select name='role'>";
+            echo "<select name='role' required>";
 
-            echo "<option" . ($u['role'] == 'utilizador' ? " selected" : "") . ">utilizador</option>";
-            echo "<option" . ($u['role'] == 'simpatizante' ? " selected" : "") . ">simpatizante</option>";
-            echo "<option" . ($u['role'] == 'administrador' ? " selected" : "") . ">administrador</option>";
+            echo "<option value='utilizador'" . ($u['role'] == 'utilizador' ? " selected" : "") . ">utilizador</option>";
+            echo "<option value='simpatizante'" . ($u['role'] == 'simpatizante' ? " selected" : "") . ">simpatizante</option>";
+            echo "<option value='administrador'" . ($u['role'] == 'administrador' ? " selected" : "") . ">administrador</option>";
 
             echo "</select>";
             echo "<input type='submit' value='Guardar'>";
