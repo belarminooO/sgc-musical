@@ -16,13 +16,15 @@
     startSessionIfNeeded();
     requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
 
-    dbConnect(ConfigFile);
+	    dbConnect(ConfigFile);
 
-    $dataBaseName = $GLOBALS['configDataBase']->db;
+	    $dataBaseName = $GLOBALS['configDataBase']->db;
 
-    mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
+	    mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 
-    $query = "SELECT * FROM `$dataBaseName`.`email-accounts` ORDER BY `id` DESC LIMIT 1";
+	    // É usada a configuração SMTP mais recente para preencher o formulário
+	    // administrativo com os valores atualmente ativos.
+	    $query = "SELECT * FROM `$dataBaseName`.`email-accounts` ORDER BY `id` DESC LIMIT 1";
     $resultQuery = mysqli_query($GLOBALS['ligacao'], $query);
     $record = mysqli_fetch_array($resultQuery);
 

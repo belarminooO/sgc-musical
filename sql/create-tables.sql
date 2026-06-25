@@ -114,13 +114,3 @@ CREATE TABLE `smi`.`reviews` (
   FOREIGN KEY ( `idUser` ) REFERENCES `smi`.`users` (`idUser`),
   FOREIGN KEY ( `idSong` ) REFERENCES `smi`.`songs` (`idSong`)
 ) ENGINE = InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
-
--- Conta de email para envio de notificacoes e activacao de conta
--- Este registo serve apenas de exemplo.
--- Antes de usar o envio real de emails, o administrador deve substituir
--- estes valores por uma conta SMTP valida.
-INSERT INTO `smi`.`email-accounts`
-  (`accountName`, `smtpServer`, `port`, `useSSL`, `timeout`, `loginName`, `password`, `email`, `displayName`)
-VALUES
-  ('Conta SMTP por configurar', 'smtp.exemplo.com', 465, 1, 30,
-   'utilizador@example.com', 'ALTERAR_PASSWORD_SMTP', 'utilizador@example.com', 'SMI App');

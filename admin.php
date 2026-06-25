@@ -12,10 +12,12 @@
     require_once("Lib/lib.php");
     require_once("Lib/db.php");
 
-    startSessionIfNeeded();
-    requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
+	    startSessionIfNeeded();
+	    requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
 
-    dbConnect(ConfigFile);
+	    // O painel resume o estado administrativo mínimo, começando pelo total
+	    // de utilizadores atualmente registados.
+	    dbConnect(ConfigFile);
     $dataBaseName = $GLOBALS['configDataBase']->db;
     mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 

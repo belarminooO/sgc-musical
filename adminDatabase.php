@@ -13,10 +13,12 @@
     require_once("Lib/db.php");
     require_once("vars.php");
 
-    startSessionIfNeeded();
-    requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
+	    startSessionIfNeeded();
+	    requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
 
-    $config = simplexml_load_file(ConfigFile);
+	    // A configuração técnica é lida diretamente do XML usado pela camada
+	    // de ligação MySQL da aplicação.
+	    $config = simplexml_load_file(ConfigFile);
 
     $dataBase = $config->DataBase[0];
     ?>

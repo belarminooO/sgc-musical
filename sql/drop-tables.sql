@@ -1,0 +1,16 @@
+USE `smi`;
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+DROP TABLE IF EXISTS `reviews`;
+DROP TABLE IF EXISTS `users-subscriptions`;
+DROP TABLE IF EXISTS `songs-meta`;
+DROP TABLE IF EXISTS `songs-categories`;
+DROP TABLE IF EXISTS `songs`;
+DROP TABLE IF EXISTS `categories`;
+DROP TABLE IF EXISTS `artists`;
+DROP TABLE IF EXISTS `genres`;
+DROP TABLE IF EXISTS `email-accounts`;
+DROP TABLE IF EXISTS `users`;
+
+SET FOREIGN_KEY_CHECKS = 1;

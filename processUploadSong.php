@@ -20,6 +20,8 @@
     }
 
     /*
+    *Divide texto delimitado e remove duplicados
+    *
      * Recebe uma cadeia de texto com valores separados por vírgulas,
      * ponto e vírgula ou mudanças de linha, devolvendo uma lista simples
      * sem duplicados.
@@ -49,6 +51,7 @@
         return $values;
     }
 
+    //Cria a pasta de uploads, se ainda não existir
     function ensureUploadDirectory($absoluteDirectory) {
         if (!is_dir($absoluteDirectory)) {
             return mkdir($absoluteDirectory, 0755, true);
@@ -57,6 +60,8 @@
         return is_writable($absoluteDirectory);
     }
 
+
+    //Traduz códigos de erro nativos do PHP para mensagens legíveis.
     function getUploadErrorMessage($errorCode) {
         $messages = array(
             UPLOAD_ERR_INI_SIZE => "O ficheiro excede o limite permitido pelo servidor.",
@@ -76,6 +81,8 @@
     }
 
     /*
+     * Valida MIME type, gera nome único e moveo ficheiro
+     *
      * Guarda um ficheiro enviado e devolve os respetivos caminhos absoluto
      * e relativo. Quando o ficheiro é opcional e não foi submetido,
      * devolve um resultado válido sem caminho associado.
@@ -135,6 +142,7 @@
         return $result;
     }
 
+    //Verifica se a categoria enviada já existe.
     function getExistingCategoryId($db, $categoryId) {
         $query = "SELECT `idCategory` FROM `$db`.`categories` WHERE `idCategory`=? LIMIT 1";
         $stmt = mysqli_prepare($GLOBALS['ligacao'], $query);
@@ -155,6 +163,7 @@
         return $resultId;
     }
 
+    // Procura ou cria artistas e géneros.
     function getOrCreateNamedEntityId($db, $tableName, $idField, $nameField, $value) {
         $query = "SELECT `$idField` FROM `$db`.`$tableName` WHERE `$nameField`=? LIMIT 1";
         $stmt = mysqli_prepare($GLOBALS['ligacao'], $query);
@@ -194,6 +203,7 @@
         return $insertedId;
     }
 
+    // Procura ou cria categorias secundárias
     function getOrCreateSecondaryCategoryId($db, $categoryName, $userId) {
         $query = "SELECT `idCategory` FROM `$db`.`categories` WHERE `nameCategory`=? LIMIT 1";
         $stmt = mysqli_prepare($GLOBALS['ligacao'], $query);
@@ -237,6 +247,8 @@
         return $newCategoryId;
     }
 
+
+    // Liga uma categoria a uma música.
     function attachCategoryToSong($db, $songId, $categoryId) {
         $query =
             "INSERT IGNORE INTO `$db`.`songs-categories` (`idSong`, `idCategory`) " .
@@ -255,6 +267,8 @@
         return $ok;
     }
 
+
+    // Insere meta-informação para uma música.
     function attachMetaValueToSong($db, $songId, $metaValue) {
         $query =
             "INSERT INTO `$db`.`songs-meta` (`idSong`, `value`) " .
@@ -273,6 +287,7 @@
         return $ok;
     }
 
+    //Apaga ficheiros guardados quando ocorre erro posterior
     function removeUploadedFiles($storedCover, $storedAudio) {
         if ($storedCover != NULL && file_exists($storedCover["absolutePath"])) {
             unlink($storedCover["absolutePath"]);

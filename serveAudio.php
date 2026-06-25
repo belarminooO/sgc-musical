@@ -116,6 +116,7 @@ function streamAudioFile($absolutePath)
 
 startSessionIfNeeded();
 
+// Tal como nas capas, o áudio é exposto como recurso apenas de leitura.
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     sendAudioError(405, "Metodo nao permitido.");
 }
@@ -130,6 +131,8 @@ dbConnect(ConfigFile);
 $db = $GLOBALS['configDataBase']->db;
 mysqli_select_db($GLOBALS['ligacao'], $db);
 
+// A tabela songs indica que ficheiro de áudio pertence à música e se essa
+// música é pública ou privada.
 $query =
     "SELECT `audio`, `visibility` " .
     "FROM `$db`.`songs` " .
@@ -162,6 +165,8 @@ if ($song === false || !is_string($song["audio"]) || $song["audio"] === "") {
     sendAudioError(404, "Audio nao encontrado.");
 }
 
+// A regra de privacidade é verificada novamente no momento de servir o
+// ficheiro, não apenas quando a página HTML foi construída.
 if ($song["visibility"] === "private" && !isAuthenticated()) {
     sendAudioError(403, "Nao tem permissao para aceder a este audio.");
 }
@@ -175,6 +180,8 @@ if ($audioRoot === false) {
 $relativeAudioPath = str_replace("/", DIRECTORY_SEPARATOR, $song["audio"]);
 $absolutePath = realpath(__DIR__ . DIRECTORY_SEPARATOR . $relativeAudioPath);
 
+// O caminho resolvido tem de permanecer dentro da pasta de áudio para evitar
+// acessos a ficheiros externos ao diretório de uploads.
 if ($absolutePath === false || strpos($absolutePath, $audioRoot . DIRECTORY_SEPARATOR) !== 0) {
     sendAudioError(404, "Audio nao encontrado.");
 }
@@ -183,5 +190,7 @@ if (!is_file($absolutePath) || !is_readable($absolutePath)) {
     sendAudioError(404, "Audio nao encontrado.");
 }
 
+// O envio do áudio suporta pedidos parciais para que o player HTML5 possa
+// avançar no ficheiro sem descarregar o conteúdo inteiro.
 streamAudioFile($absolutePath);
 ?>

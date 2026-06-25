@@ -36,6 +36,8 @@ $role = filter_input(
 $allowedActions = array("toggle", "delete", "setRole");
 $allowedRoles = array("utilizador", "simpatizante", "administrador");
 
+// O processamento recebe a ação desejada e valida explicitamente o conjunto
+// permitido para evitar operações administrativas inesperadas.
 if (!in_array($action, $allowedActions, true)) {
     redirectToPage("adminUsers.php", "Acao invalida", "A acao indicada nao e permitida.", 2);
 }
@@ -59,7 +61,7 @@ $dataBaseName = $GLOBALS['configDataBase']->db;
 mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 
 if ($action == 'toggle') {
-
+    // A ativação alterna o campo active sem alterar o resto do registo.
     $query = "
         UPDATE `$dataBaseName`.`users`
         SET `active` = IF(`active` = 1, 0, 1)
@@ -69,7 +71,7 @@ if ($action == 'toggle') {
     mysqli_query($GLOBALS['ligacao'], $query);
 
 } else if ($action == 'delete') {
-
+    // A remoção elimina a conta pedida da tabela de utilizadores.
     $query = "
         DELETE FROM `$dataBaseName`.`users`
         WHERE `idUser` = $idUser
@@ -78,6 +80,8 @@ if ($action == 'toggle') {
     mysqli_query($GLOBALS['ligacao'], $query);
 
 } else {
+    // A alteração de papel reclassifica a conta dentro dos três perfis
+    // funcionais usados pela aplicação.
     $role = mysqli_real_escape_string($GLOBALS['ligacao'], $role);
 
     $query = "

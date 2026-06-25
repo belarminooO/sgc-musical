@@ -70,11 +70,13 @@
         redirectToPage("adminEmail.php", "Dados invalidos", "Existem campos obrigatorios vazios ou demasiado longos.", 2);
     }
 
-    if (!preg_match($regex_email_pattern, $email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        redirectToPage("adminEmail.php", "Email invalido", "O email indicado nao e valido.", 2);
-    }
+	    if (!preg_match($regex_email_pattern, $email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+	        redirectToPage("adminEmail.php", "Email invalido", "O email indicado nao e valido.", 2);
+	    }
 
-    dbConnect(ConfigFile);
+	    // A configuração SMTP é persistida em base de dados para ser
+	    // reutilizada no registo de contas e nas notificações de conteúdo.
+	    dbConnect(ConfigFile);
 
     $dataBaseName = $GLOBALS['configDataBase']->db;
 

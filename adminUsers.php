@@ -20,12 +20,14 @@
         "Apenas administradores podem gerir utilizadores."
     );
 
-    dbConnect(ConfigFile);
+	    dbConnect(ConfigFile);
 
-    $db = $GLOBALS['configDataBase']->db;
-    mysqli_select_db($GLOBALS['ligacao'], $db);
+	    $db = $GLOBALS['configDataBase']->db;
+	    mysqli_select_db($GLOBALS['ligacao'], $db);
 
-    $query = "SELECT `idUser`,`username`,`email`,`role`,`active`
+	    // A listagem administrativa mostra a identidade, o papel e o estado
+	    // de ativação de todas as contas existentes no sistema.
+	    $query = "SELECT `idUser`,`username`,`email`,`role`,`active`
           FROM `$db`.`users` ORDER BY `username`";
 
     $result = mysqli_query($GLOBALS['ligacao'], $query);
@@ -45,11 +47,13 @@
             </tr>
         </thead>
 
-        <?php
-        while ($u = mysqli_fetch_array($result)) {
-            $id = $u['idUser'];
+	        <?php
+	        while ($u = mysqli_fetch_array($result)) {
+	            $id = $u['idUser'];
 
-            echo "<tr>";
+	            // Cada linha permite atualizar o papel diretamente e expõe as
+	            // restantes ações administrativas sobre a conta.
+	            echo "<tr>";
 
             echo "<td>" . htmlspecialchars($u['username']) . "</td>";
             echo "<td>" . htmlspecialchars($u['email']) . "</td>";

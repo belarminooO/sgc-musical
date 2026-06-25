@@ -16,11 +16,13 @@
     startSessionIfNeeded();
     requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
 
-    dbConnect(ConfigFile);
-    $dataBaseName = $GLOBALS['configDataBase']->db;
-    mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
+	    dbConnect(ConfigFile);
+	    $dataBaseName = $GLOBALS['configDataBase']->db;
+	    mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 
-    $query = "SELECT `idCategory`, `nameCategory`, `typeCategory` FROM `$dataBaseName`.`categories` ORDER BY `typeCategory`, `nameCategory`";
+	    // A administração de categorias trabalha sobre a lista completa de
+	    // categorias primárias e secundárias já conhecidas pelo sistema.
+	    $query = "SELECT `idCategory`, `nameCategory`, `typeCategory` FROM `$dataBaseName`.`categories` ORDER BY `typeCategory`, `nameCategory`";
     $resultQuery = mysqli_query($GLOBALS['ligacao'], $query);
     ?>
 

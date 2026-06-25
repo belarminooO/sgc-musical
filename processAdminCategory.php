@@ -16,12 +16,13 @@
 
     $action = filter_input($_INPUT_METHOD, 'action', FILTER_UNSAFE_RAW, $flags);
 
-    dbConnect(ConfigFile);
-    $dataBaseName = $GLOBALS['configDataBase']->db;
-    mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
+	    dbConnect(ConfigFile);
+	    $dataBaseName = $GLOBALS['configDataBase']->db;
+	    mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 
-    if ($action == 'delete') {
-        $idCategory = filter_input(
+	    if ($action == 'delete') {
+	        // A remoção atua sobre uma categoria concreta identificada pelo id.
+	        $idCategory = filter_input(
             $_INPUT_METHOD,
             'idCategory',
             FILTER_VALIDATE_INT
@@ -33,19 +34,21 @@
         }
 
         $idCategory = intval($idCategory);
-        $query = "DELETE FROM `$dataBaseName`.`categories` WHERE `idCategory`=$idCategory";
-        mysqli_query($GLOBALS['ligacao'], $query);
-    } else {
-        if ($_SERVER['REQUEST_METHOD'] != 'POST') {
+	        $query = "DELETE FROM `$dataBaseName`.`categories` WHERE `idCategory`=$idCategory";
+	        mysqli_query($GLOBALS['ligacao'], $query);
+	    } else {
+	        if ($_SERVER['REQUEST_METHOD'] != 'POST') {
             dbDisconnect();
             redirectToPage("adminCategories.php", "Metodo invalido", "A criacao de categorias tem de ser feita por POST.", 2);
         }
 
-        $name = trim((string) filter_input(INPUT_POST, 'name', FILTER_UNSAFE_RAW, $flags));
-        $type = trim((string) filter_input(INPUT_POST, 'type', FILTER_UNSAFE_RAW, $flags));
-        $idUser = getAuthenticatedUserId();
+	        $name = trim((string) filter_input(INPUT_POST, 'name', FILTER_UNSAFE_RAW, $flags));
+	        $type = trim((string) filter_input(INPUT_POST, 'type', FILTER_UNSAFE_RAW, $flags));
+	        $idUser = getAuthenticatedUserId();
 
-        if ($name == "" || !preg_match($regex_genre_pattern, $name)) {
+	        // A criação valida nome e tipo antes de persistir a nova categoria
+	        // como registo administrado pela conta autenticada.
+	        if ($name == "" || !preg_match($regex_genre_pattern, $name)) {
             dbDisconnect();
             redirectToPage("adminCategories.php", "Categoria invalida", "O nome da categoria nao respeita as regras do formulario.", 2);
         }

@@ -3,8 +3,9 @@
     require_once("Lib/db.php");
     require_once("vars.php");
 
-    startSessionIfNeeded();
-    requireAuthenticationForCurrentPage();
+	    startSessionIfNeeded();
+	    // Só utilizadores autenticados podem associar avaliações a músicas.
+	    requireAuthenticationForCurrentPage();
 
     if ($_SERVER['REQUEST_METHOD'] != 'POST') {
         redirectToPage("index.php", "Metodo invalido", "A avaliacao tem de ser enviada por POST.", 2);
@@ -17,10 +18,12 @@
         FILTER_VALIDATE_INT,
         array("options" => array("min_range" => 1, "max_range" => 5))
     );
-    $text = trim((string) filter_input(INPUT_POST, 'text', FILTER_UNSAFE_RAW));
-    $idUser = getAuthenticatedUserId();
+	    $text = trim((string) filter_input(INPUT_POST, 'text', FILTER_UNSAFE_RAW));
+	    $idUser = getAuthenticatedUserId();
 
-    if ($idSong === false || $idSong === NULL || $idSong <= 0) {
+	    // O pedido é validado antes de qualquer operação SQL para impedir
+	    // ratings fora do intervalo previsto ou comentários vazios.
+	    if ($idSong === false || $idSong === NULL || $idSong <= 0) {
         redirectToPage("index.php", "Musica invalida", "A musica avaliada nao existe.", 2);
     }
 
@@ -39,9 +42,11 @@
     $idSong = intval($idSong);
     $rating = intval($rating);
     $idUser = intval($idUser);
-    $text = mysqli_real_escape_string($GLOBALS['ligacao'], $text);
+	    $text = mysqli_real_escape_string($GLOBALS['ligacao'], $text);
 
-    $query = "SELECT `idSong` FROM `$dataBaseName`.`songs` WHERE `idSong`=$idSong LIMIT 1";
+	    // A existência da música é confirmada para evitar reviews órfãs ou
+	    // pedidos manipulados com ids inexistentes.
+	    $query = "SELECT `idSong` FROM `$dataBaseName`.`songs` WHERE `idSong`=$idSong LIMIT 1";
     $resultSong = mysqli_query($GLOBALS['ligacao'], $query);
 
     if ($resultSong == false || mysqli_num_rows($resultSong) == 0) {
@@ -53,9 +58,11 @@
         redirectToPage("index.php", "Musica invalida", "A musica avaliada nao existe.", 2);
     }
 
-    mysqli_free_result($resultSong);
+	    mysqli_free_result($resultSong);
 
-    $query = "INSERT INTO `$dataBaseName`.`reviews` (`idUser`, `idSong`, `rating`, `text`) " .
+	    // A review é persistida na tabela dedicada, ficando depois disponível
+	    // na página de detalhe da música.
+	    $query = "INSERT INTO `$dataBaseName`.`reviews` (`idUser`, `idSong`, `rating`, `text`) " .
              "VALUES ($idUser, $idSong, $rating, '$text')";
     mysqli_query($GLOBALS['ligacao'], $query);
 

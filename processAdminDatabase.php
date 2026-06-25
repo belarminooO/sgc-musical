@@ -37,11 +37,13 @@
         redirectToPage("adminDatabase.php", "Porto invalido", "O porto deve estar entre $min_port e $max_port.", 2);
     }
 
-    if ($password == "" || strlen($password) > $maxlength_config_password) {
-        redirectToPage("adminDatabase.php", "Password invalida", "A password da base de dados e obrigatoria e deve respeitar o tamanho maximo.", 2);
-    }
+	    if ($password == "" || strlen($password) > $maxlength_config_password) {
+	        redirectToPage("adminDatabase.php", "Password invalida", "A password da base de dados e obrigatoria e deve respeitar o tamanho maximo.", 2);
+	    }
 
-    $config = simplexml_load_file(ConfigFile);
+	    // O mesmo ficheiro XML consumido por Lib/db.php é regravado com os
+	    // novos valores administrativos introduzidos no formulário.
+	    $config = simplexml_load_file(ConfigFile);
 
     $config->DataBase[0]->host = $host;
     $config->DataBase[0]->port = $port;

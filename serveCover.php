@@ -30,6 +30,7 @@ function getCoverMimeType($absolutePath)
 
 startSessionIfNeeded();
 
+// O serving da capa é reservado a pedidos GET porque o recurso é apenas lido.
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     sendCoverError(405, "Metodo nao permitido.");
 }
@@ -44,6 +45,8 @@ dbConnect(ConfigFile);
 $db = $GLOBALS['configDataBase']->db;
 mysqli_select_db($GLOBALS['ligacao'], $db);
 
+// A base de dados fornece o caminho relativo da capa e a visibilidade da
+// música, que será reaplicada antes de ler o ficheiro do disco.
 $query =
     "SELECT `cover`, `visibility` " .
     "FROM `$db`.`songs` " .
@@ -76,6 +79,8 @@ if ($song === false || !is_string($song["cover"]) || $song["cover"] === "") {
     sendCoverError(404, "Capa nao encontrada.");
 }
 
+// A capa de uma música privada não é servida a convidados, mesmo que o URL
+// do recurso seja conhecido diretamente.
 if ($song["visibility"] === "private" && !isAuthenticated()) {
     sendCoverError(403, "Nao tem permissao para aceder a esta capa.");
 }
@@ -89,6 +94,8 @@ if ($coverRoot === false) {
 $relativeCoverPath = str_replace("/", DIRECTORY_SEPARATOR, $song["cover"]);
 $absolutePath = realpath(__DIR__ . DIRECTORY_SEPARATOR . $relativeCoverPath);
 
+// A resolução com realpath impede que caminhos inesperados saiam da pasta
+// autorizada de capas.
 if ($absolutePath === false || strpos($absolutePath, $coverRoot . DIRECTORY_SEPARATOR) !== 0) {
     sendCoverError(404, "Capa nao encontrada.");
 }
@@ -110,6 +117,8 @@ header("Content-Disposition: inline; filename=\"" . basename($absolutePath) . "\
 header("Cache-Control: private, max-age=0, must-revalidate");
 header("X-Content-Type-Options: nosniff");
 
+// A resposta final devolve a capa já com o MIME real calculado a partir do
+// ficheiro persistido no servidor.
 readfile($absolutePath);
 exit();
 ?>

@@ -12,10 +12,10 @@
     require_once("Lib/lib.php");
     require_once("Lib/db.php");
 
-    startSessionIfNeeded();
-    requireAuthenticationForCurrentPage();
+	    startSessionIfNeeded();
+	    requireAuthenticationForCurrentPage();
 
-    $idUser = getAuthenticatedUserId();
+	    $idUser = getAuthenticatedUserId();
 
     dbConnect(ConfigFile);
 
@@ -23,9 +23,11 @@
 
     mysqli_select_db($GLOBALS['ligacao'], $dataBaseName);
 
-    $subs = array();
+	    $subs = array();
 
-    $query =
+	    // Primeiro são lidas as categorias já subscritas pelo utilizador para
+	    // marcar os respetivos checkboxes no formulário.
+	    $query =
         "SELECT `idCategory` FROM `$dataBaseName`.`users-subscriptions` " .
         "WHERE `idUser`=$idUser";
 
@@ -35,9 +37,11 @@
         $subs[$r['idCategory']] = true;
     }
 
-    mysqli_free_result($resultSubs);
+	    mysqli_free_result($resultSubs);
 
-    $query = "SELECT `idCategory`, `nameCategory` FROM `$dataBaseName`.`categories` " . "ORDER BY `nameCategory`";
+	    // Depois são carregadas todas as categorias disponíveis para que o
+	    // utilizador possa ajustar as subscrições num único pedido.
+	    $query = "SELECT `idCategory`, `nameCategory` FROM `$dataBaseName`.`categories` " . "ORDER BY `nameCategory`";
 
     $resultQuery = mysqli_query($GLOBALS['ligacao'], $query);
     ?>
