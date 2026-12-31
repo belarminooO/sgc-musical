@@ -66,9 +66,6 @@ The platform has four levels of access. **Guests** browse the public catalogue, 
   <a href="preview/demo.mp4">Click here to watch/download the video demo »</a>
 </div>
 
-> [!NOTE]
-> The interface is in Portuguese. The security of the forms, sessions and login was reinforced after the course. The songs and accounts shown are demonstration data.
-
 ### Built With
 
 * ![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
