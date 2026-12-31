@@ -27,7 +27,12 @@
         <li><a href="#features--key-highlights">Features & Key Highlights</a></li>
       </ul>
     </li>
-    <li><a href="#architecture">Architecture</a></li>
+    <li>
+      <a href="#architecture">Architecture</a>
+      <ul>
+        <li><a href="#database-model">Database Model</a></li>
+      </ul>
+    </li>
     <li><a href="#lessons-learned">Lessons Learned</a></li>
     <li>
       <a href="#getting-started">Getting Started</a>
@@ -47,22 +52,22 @@
 <!-- ABOUT THE PROJECT -->
 ## About The Project
 
+**SGC Musical** is a content management system for music: a place where authors publish songs and listeners discover, play and review them. Each song has its audio file, cover, artist, album, genre, categories, tags and lyrics, and its author decides whether it is public or only for registered users.
+
+The project was developed from scratch in **2026** for the *Multimedia Systems for the Internet (Sistemas Multimédia para a Internet)* course at **[ISEL (Instituto Superior de Engenharia de Lisboa)](https://www.isel.pt/)**, in collaboration with [@migboss](https://github.com/migboss) and [@tiagochinita](https://github.com/tiagochinita).
+
+It is written in plain PHP with MySQL, without a framework. This means that the project implements what a framework normally hides: sessions, roles, form tokens, file validation, e-mail activation and protected access to the files.
+
+The platform has four levels of access. **Guests** browse the public catalogue, **users** also see private songs, write reviews and subscribe to categories, **authors** publish their own songs, and **administrators** manage accounts, categories and settings.
+
 <div align="center">
-  <a href="preview/demo.mp4"><img src="preview/demo.gif" alt="SGC Musical demo" width="800"></a>
+  <a href="preview/demo.mp4"><img src="preview/demo.webp" alt="SGC Musical: login, catalogue, song page and upload" width="800"></a>
   <br>
   <a href="preview/demo.mp4">Click here to watch/download the video demo »</a>
 </div>
 
-This repository contains **SGC Musical**, an academic project developed from scratch in **2026** for the *Multimedia Systems for the Internet (Sistemas Multimédia para a Internet)* course at **[ISEL (Instituto Superior de Engenharia de Lisboa)](https://www.isel.pt/)**, in collaboration with [@migboss](https://github.com/migboss) and [@tiagochinita](https://github.com/tiagochinita).
-
-The primary goal of this project is to build a content management system for music in plain PHP, with accounts, permissions, multimedia files and external services.
-
 > [!NOTE]
-> The interface is in Portuguese. The security of the forms and sessions was reinforced after the course.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
+> The interface is in Portuguese. The security of the forms, sessions and login was reinforced after the course. The songs and accounts shown are demonstration data.
 
 ### Built With
 
@@ -87,7 +92,7 @@ The primary goal of this project is to build a content management system for mus
   <em>Music catalogue</em>
 </div>
 
-**Song Page:** audio player, details, lyrics from an external service, ratings and comments.
+**Song Page:** audio player, details, categories, tags, lyrics from an external service, ratings and comments.
 
 <div align="center">
   <img src="preview/song.png" alt="Song details" width="800">
@@ -95,27 +100,37 @@ The primary goal of this project is to build a content management system for mus
   <em>Song details</em>
 </div>
 
-**Publishing:** authors upload audio and covers, and manage their own content.
+**Publishing:** authors upload audio and covers, choose the visibility and manage their own content.
 
 <div align="center">
   <table>
     <tr>
-      <td align="center"><img src="preview/contents.png" alt="My content" width="240"><br><em>My content</em></td>
-      <td align="center"><img src="preview/upload.png" alt="Upload" width="240"><br><em>Upload</em></td>
-      <td align="center"><img src="preview/subs.png" alt="Subscriptions" width="240"><br><em>Subscriptions</em></td>
+      <td align="center"><img src="preview/contents.png" alt="My content" width="390"><br><em>My content</em></td>
+      <td align="center"><img src="preview/upload.png" alt="New song" width="390"><br><em>New song</em></td>
     </tr>
   </table>
+</div>
+
+**Subscriptions and Notifications:** users choose their favourite categories and receive an e-mail when a new song is published in them.
+
+<div align="center">
+  <img src="preview/subs.png" alt="Subscribed categories" width="800">
+  <br>
+  <em>Subscribed categories</em>
 </div>
 
 **Administration:** users, roles, categories, e-mail and database settings.
 
 <div align="center">
-  <img src="preview/users.png" alt="User administration with demo accounts" width="800">
-  <br>
-  <em>User administration with demo accounts</em>
+  <table>
+    <tr>
+      <td align="center"><img src="preview/admin.png" alt="Administration panel" width="390"><br><em>Administration panel</em></td>
+      <td align="center"><img src="preview/users.png" alt="Users and roles, with demo accounts" width="390"><br><em>Users and roles, with demo accounts</em></td>
+    </tr>
+  </table>
 </div>
 
-**Accounts and Notifications:** e-mail activation, CAPTCHA and messages about new songs in the subscribed categories.
+**Protected Accounts:** e-mail activation, CAPTCHA, hashed passwords and a token in every form that changes data.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -141,6 +156,56 @@ flowchart LR
 | `simpatizante` | Also publish and manage own songs |
 | `administrador` | Also manage users, categories and settings |
 
+### Database Model
+
+```mermaid
+erDiagram
+    users ||--o{ songs : publishes
+    users ||--o{ categories : creates
+    users ||--o{ reviews : writes
+    users ||--o{ users-subscriptions : has
+    artists ||--o{ songs : performs
+    genres ||--o{ songs : classifies
+    songs ||--o{ songs-categories : belongs
+    categories ||--o{ songs-categories : groups
+    categories ||--o{ users-subscriptions : notifies
+    songs ||--o{ songs-meta : "is tagged by"
+    songs ||--o{ reviews : receives
+    users {
+        int idUser PK
+        varchar username UK
+        varchar email UK
+        varchar password "hash"
+        enum role
+        boolean active
+    }
+    songs {
+        int idSong PK
+        int idUser FK
+        int idArtist FK
+        int idGenre FK
+        varchar title
+        varchar audio
+        varchar cover
+        enum visibility
+    }
+    categories {
+        int idCategory PK
+        varchar nameCategory UK
+        enum typeCategory
+        int idUser FK
+    }
+    reviews {
+        int idReview PK
+        int idUser FK
+        int idSong FK
+        tinyint rating "1 to 5"
+        text text
+    }
+```
+
+The relations between songs and categories, and between users and categories, are many to many, so each one has its own table.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
@@ -151,6 +216,8 @@ flowchart LR
 * **Protected files:** audio and covers are sent by PHP after a permission check, and never directly from the folder.
 * **Safe actions:** changes use POST with a CSRF token, so another site cannot trigger them.
 * **Uploads need real checks:** the file type is read from the content and not from the name.
+* **Hashes are secrets too:** a login must verify the password against the hash, and never accept the hash itself.
+* **Check permissions on the server:** hiding a button is not protection, so each page confirms the role again.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
