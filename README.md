@@ -10,9 +10,9 @@
     <a href="#about-the-project"><strong>Explore the Documentation »</strong></a>
     <br />
     <br />
-    <a href="https://github.com/belarminooO/smi-projeto-final/issues">Report Bug</a>
+    <a href="https://github.com/belarminooO/sgc-musical/issues">Report Bug</a>
     ·
-    <a href="https://github.com/belarminooO/smi-projeto-final/issues">Request Feature</a>
+    <a href="https://github.com/belarminooO/sgc-musical/issues">Request Feature</a>
   </p>
 </div>
 
@@ -169,8 +169,8 @@ flowchart LR
 
 1. Clone the repository
    ```bash
-   git clone https://github.com/belarminooO/smi-projeto-final.git
-   cd smi-projeto-final
+   git clone https://github.com/belarminooO/sgc-musical.git
+   cd sgc-musical
    ```
 2. Place the project inside the document root of Apache.
 3. Create the database
@@ -216,7 +216,7 @@ flowchart LR
 
 Belarmino Sacate - [LinkedIn Profile](https://www.linkedin.com/in/belarmino-sacate-1b830037b/) - [GitHub Profile](https://github.com/belarminooO)
 
-Project Link: [https://github.com/belarminooO/smi-projeto-final](https://github.com/belarminooO/smi-projeto-final)
+Project Link: [https://github.com/belarminooO/sgc-musical](https://github.com/belarminooO/sgc-musical)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
