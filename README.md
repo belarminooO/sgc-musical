@@ -27,12 +27,9 @@
         <li><a href="#features--key-highlights">Features & Key Highlights</a></li>
       </ul>
     </li>
-    <li>
-      <a href="#architecture">Architecture</a>
-      <ul>
-        <li><a href="#database-model">Database Model</a></li>
-      </ul>
-    </li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#user-roles">User Roles</a></li>
+    <li><a href="#database-model">Database Model</a></li>
     <li><a href="#lessons-learned">Lessons Learned</a></li>
     <li>
       <a href="#getting-started">Getting Started</a>
@@ -146,6 +143,13 @@ flowchart LR
     P --> E[E-mail server]
 ```
 
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<!-- USER ROLES -->
+## User Roles
+
 | Role | Permissions |
 | --- | --- |
 | Guest | Browse public songs |
@@ -153,7 +157,12 @@ flowchart LR
 | `simpatizante` | Also publish and manage own songs |
 | `administrador` | Also manage users, categories and settings |
 
-### Database Model
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<!-- DATABASE MODEL -->
+## Database Model
 
 ```mermaid
 erDiagram
