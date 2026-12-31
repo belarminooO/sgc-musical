@@ -94,9 +94,16 @@ function startSessionIfNeeded() {
 }
 
 /*
- * Valida as credenciais de autenticação. É mantida compatibilidade com
- * passwords antigas em texto simples, procedendo-se à respetiva
- * atualização para hash no primeiro login bem sucedido.
+ * Compara a password escrita com o hash guardado. O valor guardado nunca é
+ * aceite como password: quem lesse a base de dados entraria com o hash.
+ */
+function isPasswordCorrect($password, $storedPassword) {
+    return password_verify((string) $password, (string) $storedPassword);
+}
+
+/*
+ * Valida as credenciais de autenticação. Se o hash guardado usar um
+ * algoritmo antigo, é atualizado no login.
  */
 function isValid($userName, $password) {
     $userOk = -1;
@@ -121,22 +128,10 @@ function isValid($userName, $password) {
         mysqli_stmt_bind_result($stmt, $idUser, $storedPassword);
 
         if (mysqli_stmt_fetch($stmt)) {
-            $isPasswordValid = password_verify($password, $storedPassword);
-            $mustUpgradePassword = false;
-
-            if (!$isPasswordValid && $storedPassword === $password) {
-                $isPasswordValid = true;
-                $mustUpgradePassword = true;
-            }
-
-            if ($isPasswordValid) {
+            if (isPasswordCorrect($password, $storedPassword)) {
                 $userOk = $idUser;
 
-                if (!$mustUpgradePassword && password_needs_rehash($storedPassword, PASSWORD_DEFAULT)) {
-                    $mustUpgradePassword = true;
-                }
-
-                if ($mustUpgradePassword) {
+                if (password_needs_rehash($storedPassword, PASSWORD_DEFAULT)) {
                     $userIdToUpgrade = $idUser;
                     $passwordToUpgrade = $password;
                 }

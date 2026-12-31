@@ -64,6 +64,13 @@ foreach (glob("$root/*.php") as $file) {
     check("$name nao altera dados por GET", preg_match("/href=[\"']process/", $html) === 0);
 }
 
+// O hash guardado nao pode servir de password
+$hash = password_hash("Teste-123", PASSWORD_DEFAULT);
+check("password certa aceite", isPasswordCorrect("Teste-123", $hash));
+check("password errada recusada", !isPasswordCorrect("teste-123", $hash));
+check("hash guardado recusado como password", !isPasswordCorrect($hash, $hash));
+check("texto simples guardado recusado", !isPasswordCorrect("PASSWORD_HASH", "PASSWORD_HASH"));
+
 ob_end_clean();
 $failed = 0;
 
