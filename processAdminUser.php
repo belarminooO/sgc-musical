@@ -5,11 +5,9 @@ require_once("Lib/db.php");
 startSessionIfNeeded();
 requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $_INPUT_METHOD = INPUT_POST;
-} else {
-    $_INPUT_METHOD = INPUT_GET;
-}
+requireValidPost("adminUsers.php");
+
+$_INPUT_METHOD = INPUT_POST;
 
 $flags[] = FILTER_NULL_ON_FAILURE;
 
@@ -54,6 +52,11 @@ if ($action == "setRole") {
     }
 }
 
+// Evita que o administrador fique sem acesso à sua própria conta.
+if ($idUser == getAuthenticatedUserId()) {
+    redirectToPage("adminUsers.php", "Acao invalida", "Nao pode alterar a sua propria conta.", 2);
+}
+
 dbConnect(ConfigFile);
 
 $dataBaseName = $GLOBALS['configDataBase']->db;
@@ -77,7 +80,18 @@ if ($action == 'toggle') {
         WHERE `idUser` = $idUser
     ";
 
-    mysqli_query($GLOBALS['ligacao'], $query);
+    // As chaves estrangeiras impedem apagar contas com músicas, reviews ou
+    // categorias. Nesse caso o administrador é avisado.
+    try {
+        $deleted = mysqli_query($GLOBALS['ligacao'], $query);
+    } catch (mysqli_sql_exception $e) {
+        $deleted = false;
+    }
+
+    if ($deleted == false) {
+        dbDisconnect();
+        redirectToPage("adminUsers.php", "Conta com conteudos", "Esta conta tem conteudos associados. Desative-a em vez de a apagar.", 3);
+    }
 
 } else {
     // A alteração de papel reclassifica a conta dentro dos três perfis

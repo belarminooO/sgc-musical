@@ -308,6 +308,7 @@ $resultReviews = mysqli_query($GLOBALS["ligacao"], $queryReviews);
 
                     <?php if (isAuthenticated()) { ?>
                         <form action="processReview.php" method="post">
+                            <?php echo csrfField(); ?>
                             <input type="hidden" name="idSong" value="<?php echo intval(
                                 $songId,
                             ); ?>">

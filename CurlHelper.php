@@ -43,7 +43,6 @@ class CurlHelper {
 
         $result = curl_exec($curl);
 
-        curl_close($curl);
 
         return $result;
     }

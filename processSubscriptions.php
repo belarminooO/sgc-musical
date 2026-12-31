@@ -4,6 +4,7 @@ require_once "Lib/db.php";
 
 startSessionIfNeeded();
 requireAuthenticationForCurrentPage();
+requireValidPost("subscriptions.php");
 
 $idUser = getAuthenticatedUserId();
 

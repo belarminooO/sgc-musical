@@ -13,9 +13,10 @@
         array("simpatizante", "administrador"),
         "Apenas simpatizantes e administradores podem remover conteúdos."
     );
+    requireValidPost("myContents.php");
 
     $flags[] = FILTER_NULL_ON_FAILURE;
-    $method = filter_input(INPUT_SERVER, 'REQUEST_METHOD', FILTER_UNSAFE_RAW, $flags);
+    $method = $_SERVER['REQUEST_METHOD'];
 
     if ($method != 'POST') {
         redirectToContentsPage("invalid_request", "Método inválido", "A remoção de conteúdos tem de ser feita por POST.");

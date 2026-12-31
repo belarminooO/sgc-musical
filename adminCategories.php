@@ -29,6 +29,7 @@
     <h1>Categorias</h1>
 
     <form action="processAdminCategory.php" method="post">
+        <?php echo csrfField(); ?>
         <input
             type="text"
             name="name"
@@ -58,7 +59,14 @@
             echo "<tr>";
             echo "<td>" . htmlspecialchars($record['nameCategory']) . "</td>";
             echo "<td>" . htmlspecialchars($record['typeCategory']) . "</td>";
-            echo "<td><a href='processAdminCategory.php?action=delete&idCategory=" . intval($id) . "'>Apagar</a></td>";
+            echo "<td>";
+            echo "<form class='inline-form' action='processAdminCategory.php' method='post'>";
+            echo csrfField();
+            echo "<input type='hidden' name='action' value='delete'>";
+            echo "<input type='hidden' name='idCategory' value='" . intval($id) . "'>";
+            echo "<button type='submit' onclick=\"return confirm('Apagar esta categoria?');\">Apagar</button>";
+            echo "</form>";
+            echo "</td>";
             echo "</tr>";
         }
 

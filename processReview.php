@@ -6,6 +6,7 @@
 	    startSessionIfNeeded();
 	    // Só utilizadores autenticados podem associar avaliações a músicas.
 	    requireAuthenticationForCurrentPage();
+	    requireValidPost("index.php");
 
     if ($_SERVER['REQUEST_METHOD'] != 'POST') {
         redirectToPage("index.php", "Metodo invalido", "A avaliacao tem de ser enviada por POST.", 2);

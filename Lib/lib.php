@@ -279,6 +279,45 @@ function getEmail($idUser) {
 }
 
 /*
+ * Devolve o token CSRF da sessão. Este valor confirma que um formulário
+ * foi enviado a partir das páginas da aplicação e não de outro site.
+ */
+function getCsrfToken() {
+    startSessionIfNeeded();
+
+    if (!isset($_SESSION['csrfToken'])) {
+        $_SESSION['csrfToken'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrfToken'];
+}
+
+/*
+ * Campo escondido a incluir nos formulários enviados por POST.
+ */
+function csrfField() {
+    return "<input type='hidden' name='csrfToken' value='" . getCsrfToken() . "'>";
+}
+
+/*
+ * Compara o token recebido com o token guardado em sessão.
+ */
+function isCsrfTokenValid($token) {
+    return is_string($token) && hash_equals(getCsrfToken(), $token);
+}
+
+/*
+ * Garante que o pedido foi feito por POST e com um token CSRF válido.
+ */
+function requireValidPost($backPage = "index.php") {
+    $token = isset($_POST['csrfToken']) ? $_POST['csrfToken'] : null;
+
+    if ($_SERVER['REQUEST_METHOD'] != 'POST' || !isCsrfTokenValid($token)) {
+        redirectToPage($backPage, "Pedido inválido", "O formulário expirou. Volte a tentar.", 2);
+    }
+}
+
+/*
  * Indica se existe uma sessão autenticada.
  */
 function isAuthenticated() {
@@ -383,6 +422,12 @@ function notificarNovoConteudo($tituloSong, $categoriaIds)
     $record = mysqli_fetch_array($resultQuery);
 
     mysqli_free_result($resultQuery);
+
+    // Sem conta SMTP configurada não há notificações para enviar.
+    if (!$record) {
+        dbDisconnect();
+        return;
+    }
 
     $lista = implode(",", $categoriaIds);
 

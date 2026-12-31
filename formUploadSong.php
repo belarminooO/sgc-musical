@@ -79,6 +79,7 @@
             <p class="section-copy">O áudio é obrigatório. A capa é opcional.</p>
 
             <form class="auth-form" action="processUploadSong.php" method="post" enctype="multipart/form-data">
+                <?php echo csrfField(); ?>
                 <div class="form-grid two-columns">
                     <div class="form-field">
                         <label for="title">Título</label>

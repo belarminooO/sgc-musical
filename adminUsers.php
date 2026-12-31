@@ -60,6 +60,7 @@
 
             echo "<td>";
             echo "<form action='processAdminUser.php' method='post'>";
+            echo csrfField();
             echo "<input type='hidden' name='action' value='setRole'>";
             echo "<input type='hidden' name='idUser' value='$id'>";
             echo "<select name='role' required>";
@@ -76,8 +77,17 @@
             echo "<td>" . ($u['active'] ? "sim" : "não") . "</td>";
 
             echo "<td>";
-            echo "<a href='processAdminUser.php?action=toggle&idUser=$id'>Ativar/Desativar</a> ";
-            echo "<a href='processAdminUser.php?action=delete&idUser=$id'>Apagar</a>";
+
+            // O administrador não pode desativar nem apagar a própria conta.
+            if ($id != getAuthenticatedUserId()) {
+                echo "<form class='inline-form' action='processAdminUser.php' method='post'>";
+                echo csrfField();
+                echo "<input type='hidden' name='idUser' value='$id'>";
+                echo "<button type='submit' name='action' value='toggle'>Ativar/Desativar</button> ";
+                echo "<button type='submit' name='action' value='delete' onclick=\"return confirm('Apagar este utilizador?');\">Apagar</button>";
+                echo "</form>";
+            }
+
             echo "</td>";
 
             echo "</tr>";

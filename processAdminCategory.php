@@ -6,11 +6,9 @@
     startSessionIfNeeded();
     requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
 
-    if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-        $_INPUT_METHOD = INPUT_POST;
-    } else {
-        $_INPUT_METHOD = INPUT_GET;
-    }
+    requireValidPost("adminCategories.php");
+
+    $_INPUT_METHOD = INPUT_POST;
 
     $flags[] = FILTER_NULL_ON_FAILURE;
 

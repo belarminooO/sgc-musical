@@ -5,6 +5,7 @@
 
     startSessionIfNeeded();
     requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
+    requireValidPost("adminDatabase.php");
 
     if ($_SERVER['REQUEST_METHOD'] != 'POST') {
         redirectToPage("adminDatabase.php", "Metodo invalido", "A configuracao da base de dados tem de ser enviada por POST.", 2);

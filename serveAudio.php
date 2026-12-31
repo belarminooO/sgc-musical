@@ -19,7 +19,6 @@ function getAudioMimeType($absolutePath)
     }
 
     $mimeType = finfo_file($fileInfo, $absolutePath);
-    finfo_close($fileInfo);
 
     if (!is_string($mimeType) || $mimeType === "") {
         return "application/octet-stream";

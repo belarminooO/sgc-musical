@@ -10,6 +10,7 @@
         array("simpatizante", "administrador"),
         "Apenas simpatizantes e administradores podem adicionar novos conteúdos."
     );
+    requireValidPost("formUploadSong.php");
 
     function redirectToUploadForm($title, $message, $refreshTime = 3) {
         redirectToPage("formUploadSong.php", $title, $message, $refreshTime);
@@ -117,7 +118,6 @@
 
         $fileInfo = finfo_open(FILEINFO_MIME_TYPE);
         $mimeType = finfo_file($fileInfo, $fileData['tmp_name']);
-        finfo_close($fileInfo);
 
         if (!isset($allowedMimeTypes[$mimeType])) {
             $result["message"] = "O ficheiro enviado para " . $filePrefix . " não tem um formato suportado.";
@@ -125,7 +125,7 @@
         }
 
         $extension = $allowedMimeTypes[$mimeType];
-        $fileName = $filePrefix . "-" . date("YmdHis") . "-" . md5(uniqid((string) rand(), true)) . "." . $extension;
+        $fileName = $filePrefix . "-" . date("YmdHis") . "-" . bin2hex(random_bytes(16)) . "." . $extension;
 
         $absolutePath = $absoluteDirectory . DIRECTORY_SEPARATOR . $fileName;
         $relativePath = $relativeDirectory . "/" . $fileName;
@@ -299,7 +299,7 @@
     }
 
     $flags[] = FILTER_NULL_ON_FAILURE;
-    $method = filter_input(INPUT_SERVER, 'REQUEST_METHOD', FILTER_UNSAFE_RAW, $flags);
+    $method = $_SERVER['REQUEST_METHOD'];
 
     if ($method != 'POST') {
         redirectToUploadForm("Método inválido", "O formulário de upload tem de ser enviado por POST.");

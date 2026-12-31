@@ -4,7 +4,7 @@
     }
 
     // Gerar o código e guardá-lo em sessão para validação posterior.
-    $captchaCode = substr(md5(uniqid(rand(), true)), 0, 6);
+    $captchaCode = bin2hex(random_bytes(3));
     $_SESSION['captcha'] = $captchaCode;
 
     $height = 40;
@@ -25,5 +25,4 @@
 
     header('Content-Type: image/png');
     imagepng($image);
-    imagedestroy($image);
 ?>

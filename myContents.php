@@ -209,6 +209,7 @@
                                 <a class="card-link" href="songDetails.php?id=<?php echo urlencode($song['idSong']); ?>">Ver detalhe</a>
                                 <a class="card-link" href="formEditSong.php?id=<?php echo urlencode($song['idSong']); ?>">Editar</a>
                                 <form class="inline-form" action="processDeleteSong.php" method="post">
+                                    <?php echo csrfField(); ?>
                                     <input type="hidden" name="idSong" value="<?php echo intval($song['idSong']); ?>">
                                     <button type="submit" class="button-danger" onclick="return confirm('Pretende remover este conteúdo?');">
                                         Apagar

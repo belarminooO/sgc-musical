@@ -6,16 +6,15 @@
     // É determinada a origem do pedido, mantendo compatibilidade com o
     // estilo de processamento usado nos exemplos da unidade curricular.
     $flags[] = FILTER_NULL_ON_FAILURE;
-    $method = filter_input( INPUT_SERVER, 'REQUEST_METHOD', FILTER_UNSAFE_RAW, $flags);
+    $method = $_SERVER['REQUEST_METHOD'];
 
-    if ( $method=='POST') {
-        $_INPUT_METHOD = INPUT_POST;
-    } elseif ( $method=='GET' ) {
-        $_INPUT_METHOD = INPUT_GET;
-    } else {
-        echo "Invalid HTTP method (" . $method . ")";
+    // As credenciais só são aceites por POST, para não ficarem no endereço.
+    if ( $method != 'POST' ) {
+        header( "Location: formLogin.php" );
         exit();
     }
+
+    $_INPUT_METHOD = INPUT_POST;
 
     // São lidos e validados os campos submetidos pelo formulário.
     $username = trim((string) filter_input($_INPUT_METHOD, 'username', FILTER_UNSAFE_RAW, $flags));
@@ -42,6 +41,8 @@
 
     if ( $idUser > 0 ) {
         startSessionIfNeeded();
+        // Um novo id de sessão impede a reutilização de um id anterior.
+        session_regenerate_id(true);
         $_SESSION['username'] = $username;
         $_SESSION['id'] = $idUser;
         $_SESSION['role'] = getRole($idUser);

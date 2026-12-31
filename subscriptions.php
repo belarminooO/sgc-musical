@@ -50,6 +50,7 @@
     <p>Recebe email quando for adicionado conteúdo nestas categorias.</p>
 
     <form action="processSubscriptions.php" method="post">
+        <?php echo csrfField(); ?>
         <?php
         while ($record = mysqli_fetch_array($resultQuery)) {
             $id = $record['idCategory'];

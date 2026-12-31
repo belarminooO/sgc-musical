@@ -26,6 +26,7 @@
     <h1>Configuração da Base de Dados</h1>
 
     <form action="processAdminDatabase.php" method="post">
+        <?php echo csrfField(); ?>
         <p>
             Host:
             <input

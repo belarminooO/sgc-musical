@@ -31,11 +31,17 @@
     mysqli_free_result($resultQuery);
 
     dbDisconnect();
+
+    // A primeira conta é criada pelo ficheiro sql/seed-admin-smtp.sql.
+    if (!$record) {
+        redirectToPage("admin.php", "Configuração em falta", "Ainda não existe nenhuma conta SMTP na base de dados.", 3);
+    }
     ?>
 
     <h1>Configuração de Email / SMTP</h1>
 
     <form action="processAdminEmail.php" method="post">
+        <?php echo csrfField(); ?>
         <input type="hidden" name="id" value="<?php echo intval($record['id']); ?>">
 
         <p>

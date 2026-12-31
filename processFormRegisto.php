@@ -12,7 +12,7 @@
     use PHPMailer\PHPMailer\SMTP;
 
     $flags[] = FILTER_NULL_ON_FAILURE;
-    $method = filter_input( INPUT_SERVER, 'REQUEST_METHOD', FILTER_UNSAFE_RAW, $flags);
+    $method = $_SERVER['REQUEST_METHOD'];
 
     if ( $method=='POST') {
         $_INPUT_METHOD = INPUT_POST;
@@ -62,7 +62,7 @@
 
     // É gerado o token de ativação e a password é protegida com hash
     // antes de ser persistida.
-    $token = md5(uniqid(rand(), true));
+    $token = bin2hex(random_bytes(32));
     $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
     if ($passwordHash === false) {

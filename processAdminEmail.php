@@ -5,6 +5,7 @@
 
     startSessionIfNeeded();
     requireRoleForCurrentPage(array("administrador"), "Apenas administradores.");
+    requireValidPost("adminEmail.php");
 
     if ($_SERVER['REQUEST_METHOD'] != 'POST') {
         redirectToPage("adminEmail.php", "Metodo invalido", "A configuracao de email tem de ser enviada por POST.", 2);

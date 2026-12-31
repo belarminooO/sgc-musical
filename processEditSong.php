@@ -8,6 +8,7 @@ requireRoleForCurrentPage(
     array("simpatizante", "administrador"),
     "Apenas simpatizantes e administradores podem editar conteúdos."
 );
+requireValidPost("myContents.php");
 
 function getOrCreateNamedEntityId($db, $tableName, $idField, $nameField, $value)
 {

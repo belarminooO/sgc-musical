@@ -32,7 +32,8 @@
     $resultSong = mysqli_query($GLOBALS['ligacao'], $querySong);
     $song = ($resultSong !== false) ? mysqli_fetch_assoc($resultSong) : false;
 
-    if ($song === false) {
+    // mysqli_fetch_assoc devolve null quando não há resultados.
+    if (!$song) {
         dbDisconnect();
         redirectToPage("myContents.php", "Acesso negado", "Não tem permissão para editar esta música ou ela não existe.", 2);
     }
@@ -82,6 +83,7 @@
             <h2>Editar música</h2>
 
             <form class="auth-form" action="processEditSong.php" method="post">
+                <?php echo csrfField(); ?>
                 <input type="hidden" name="idSong" value="<?php echo intval($song['idSong']); ?>">
                 <div class="form-grid two-columns">
                     <div class="form-field">
